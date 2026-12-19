@@ -33,7 +33,7 @@ docker run -d --restart=always -p 8000:8000 -v /srv/madrasa:/data --env-file .en
 4. بیک اپ: PostgreSQL میں ایپ `pg_dump` سے بیک اپ بناتی ہے (اگر سرور پر موجود ہو)؛ ورنہ Neon کنسول کا Restore/Branch استعمال کریں۔
 
 ## Vercel پر چلانا (کوئی کمانڈ نہیں)
-1. vercel.com ← Add New ← Project ← GitHub ریپو `madarsa_system` منتخب کریں (Framework: Other، سب ڈیفالٹ)۔
+1. vercel.com ← Add New ← Project ← GitHub ریپو `madarsa_system` منتخب کریں (Framework: Flask یا Other، سب ڈیفالٹ؛ انٹری فائل جڑ والی app.py ہے)۔
 2. Settings ← Environment Variables میں یہ رکھیں:
    - `DATABASE_URL` = Neon کا pooled کنکشن اسٹرنگ
    - `SECRET_KEY` = لمبا random متن
