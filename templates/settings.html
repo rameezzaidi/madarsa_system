@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}سیٹنگز{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>مدرسہ سیٹنگز</h1></div>
+<form class="card" method="post" style="max-width:720px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label>مدرسے کا نام</label><input name="madrasa_name" value="{{ S.madrasa_name }}" required></div>
+    <div class="field"><label>سلوگن</label><input name="tagline" value="{{ S.tagline }}"></div>
+    <div class="field"><label>فون</label><input name="phone" dir="ltr" style="text-align:right" value="{{ S.phone }}"></div>
+    <div class="field"><label>ڈیفالٹ ماہانہ فیس</label><input name="default_fee" type="number" min="0" value="{{ S.default_fee }}"></div>
+    <div class="field full"><label>پتہ</label><input name="address" value="{{ S.address }}"></div>
+    <div class="field full"><label>رسید کے نیچے عبارت</label><input name="receipt_note" value="{{ S.receipt_note }}"></div>
+    <div class="field"><label>بہن بھائی رعایت % (دوسرے اور بعد کے بچوں پر)</label><input name="sibling_discount" type="number" min="0" max="100" value="{{ S.sibling_discount }}"></div>
+    <div class="field full"><label>ادائیگی کی معلومات (جیز کیش / ایزی پیسہ / بینک اکاؤنٹ) — والدین کو دکھے گی</label><textarea name="pay_info" rows="3">{{ S.pay_info }}</textarea></div>
+    <div class="field full"><h3 style="margin:8px 0 0">اطلاعات اور خودکار کام</h3></div>
+    <div class="field"><label>کارڈ اسکین پر والدین کو اطلاع</label><select name="notify_scan"><option value="1" {{ 'selected' if S.notify_scan=='1' }}>ہاں</option><option value="0" {{ 'selected' if S.notify_scan!='1' }}>نہیں</option></select></div>
+    <div class="field"><label>غیر حاضری پر والدین کو اطلاع</label><select name="notify_absent"><option value="1" {{ 'selected' if S.notify_absent=='1' }}>ہاں</option><option value="0" {{ 'selected' if S.notify_absent!='1' }}>نہیں</option></select></div>
+    <div class="field"><label>فیس یاد دہانی کی تاریخیں (ہر مہینے، کاما سے)</label><input name="reminder_days" dir="ltr" style="text-align:right" value="{{ S.reminder_days }}"></div>
+    <div class="field"><label>خودکار بیک اپ کتنے رکھیں</label><input name="backup_keep" type="number" min="3" value="{{ S.backup_keep }}"></div>
+    <div class="field"><label>آن لائن داخلہ فارم</label><select name="admission_open"><option value="1" {{ 'selected' if S.admission_open=='1' }}>کھلا</option><option value="0" {{ 'selected' if S.admission_open!='1' }}>بند</option></select></div>
+    <div class="field full"><h3 style="margin:8px 0 0">WhatsApp Cloud API (اختیاری — خودکار پیغام)</h3><div class="small mut">developers.facebook.com سے WhatsApp Business Cloud API کا token اور Phone Number ID لیں۔ خالی رہے تو صرف ایپ کے اندر اطلاع (ان باکس) ملے گی۔ نوٹ: عام متن صرف اسی صورت پہنچتا ہے جب والدین نے 24 گھنٹے میں آپ کو پیغام کیا ہو؛ ورنہ Meta سے منظور شدہ ٹیمپلیٹ چاہیے۔</div></div>
+    <div class="field"><label>Phone Number ID</label><input name="wa_phone_id" dir="ltr" style="text-align:right" value="{{ S.wa_phone_id }}"></div>
+    <div class="field"><label>Access Token {% if has_wa_token %}<span class="badge b-ok">محفوظ ہے</span>{% endif %}</label><input name="wa_token" type="password" dir="ltr" autocomplete="off" placeholder="{{ 'خالی = وہی رہے گا' if has_wa_token else 'token پیسٹ کریں' }}"></div>
+    <div class="field full"><h3 style="margin:8px 0 0">AI معاون (مفت)</h3><div class="small mut">Gemini: aistudio.google.com سے مفت key • Groq: console.groq.com سے مفت key۔ نوٹ: طلبہ کا ڈیٹا بیرونی AI سروس کو بھیجا جاتا ہے۔</div></div>
+    <div class="field"><label>فراہم کنندہ</label><select name="ai_provider"><option value="gemini" {{ 'selected' if S.ai_provider!='groq' }}>Google Gemini</option><option value="groq" {{ 'selected' if S.ai_provider=='groq' }}>Groq (Llama)</option></select></div>
+    <div class="field"><label>ماڈل (خالی = خودکار)</label><input name="ai_model" dir="ltr" style="text-align:right" value="{{ S.ai_model }}"></div>
+    <div class="field full"><label>API key {% if has_ai_key %}<span class="badge b-ok">محفوظ ہے</span>{% endif %}</label><input name="ai_key" type="password" dir="ltr" autocomplete="off" placeholder="{{ 'نئی key لکھیں تو بدلے گی، خالی = وہی رہے گی' if has_ai_key else 'یہاں key پیسٹ کریں' }}">
+      {% if has_ai_key %}<label style="display:flex;gap:6px;margin-top:4px"><input type="checkbox" name="clear_ai_key" value="1"> key ہٹا دیں</label>{% endif %}</div>
+  </div>
+  <button class="btn pri">محفوظ کریں</button>
+</form>
+{% endblock %}

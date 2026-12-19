@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}ہاسٹل{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>ہاسٹل / بورڈنگ</h1><button class="btn" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>بورڈر فہرست پرنٹ</button></div>
+<div class="small mut" style="margin-bottom:8px">طالب علم کو بورڈر بنانے اور کمرہ دینے کے لیے: طلبہ ← ترمیم ← «بورڈر» اور کمرہ۔</div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>کمرے</h3>
+  <form method="post" class="row noprint" style="align-items:flex-end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="room">
+    <div style="flex:2"><label>نام</label><input name="name" required></div><div><label>گنجائش</label><input type="number" name="capacity" value="10" min="1"></div><button class="btn pri">شامل</button></form>
+  <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>کمرہ</th><th>بورڈرز</th><th></th></tr>
+    {% for r in rooms %}{% set n = by_room.get(r.id, [])|length %}<tr><td><b>{{ r.name }}</b></td><td class="num">{{ n }} / {{ r.capacity }} {% if n > r.capacity %}<span class="badge b-err">زیادہ</span>{% endif %}</td>
+      <td><form method="post" action="{{ url_for('room_delete', rid=r.id) }}" data-confirm="کمرہ حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form></td></tr>
+    {% else %}<tr><td colspan="3" class="center mut">کوئی کمرہ نہیں</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h3>مہمان / ملاقاتی</h3>
+  <form method="post" class="noprint"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="guest">
+    <div class="form-grid"><div class="field"><label>بورڈر</label><select name="student_id" required>{% for s in boarders %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>مہمان کا نام</label><input name="guest_name" required></div><div class="field"><label>رشتہ</label><input name="relation"></div><div class="field"><label>فون</label><input name="phone" dir="ltr" style="text-align:right"></div></div>
+    <button class="btn pri">آمد درج کریں</button></form>
+  <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>بورڈر</th><th>مہمان</th><th>آمد</th><th>روانگی</th></tr>
+    {% for gu in guests %}<tr><td>{{ gu.student.name }}</td><td>{{ gu.guest_name }} <span class="small mut">{{ gu.relation }}</span></td><td class="small">{{ gu.in_at|tm }}</td>
+      <td>{% if gu.out_at %}<span class="small">{{ gu.out_at|tm }}</span>{% else %}<form method="post" action="{{ url_for('guest_out', gid=gu.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm">روانگی</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="center mut">کوئی اندراج نہیں</td></tr>{% endfor %}</table></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>بورڈرز / کھانے کی فہرست (کل <span class="num">{{ boarders|length }}</span>)</h3>
+  <div class="tbl-wrap"><table><tr><th>رول</th><th>نام</th><th>ولدیت</th><th>کمرہ</th><th>فون</th></tr>
+    {% for s in boarders %}<tr><td class="num small">{{ s.roll_no }}</td><td><b>{{ s.name }}</b></td><td>{{ s.father_name }}</td><td>{{ s.room.name if s.room else '—' }}</td><td class="num small">{{ s.phone }}</td></tr>
+    {% else %}<tr><td colspan="5" class="center mut">کوئی بورڈر نہیں</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

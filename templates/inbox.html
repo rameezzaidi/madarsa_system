@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}اطلاعات{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>اطلاعات</h1>{% if unread %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm">سب پڑھا ہوا کریں</button></form>{% endif %}</div>
+{% for n in items %}
+<div class="notice {{ 'pin' if n.id in unread }}" style="margin-bottom:8px"><div class="row between"><b>{{ n.title }}</b><span class="small mut num">{{ n.created|dmy }} {{ n.created|tm }}</span></div>
+  {% if n.body %}<div class="small">{{ n.body }}</div>{% endif %}{% if n.link %}<a class="small" href="{{ n.link }}">کھولیں ←</a>{% endif %}</div>
+{% else %}<div class="card center mut">کوئی اطلاع نہیں</div>{% endfor %}
+{% endblock %}

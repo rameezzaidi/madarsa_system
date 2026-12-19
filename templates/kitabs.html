@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}کتب وار پیش رفت{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>کتب وار پیش رفت (درسِ نظامی)</h1></div>
+{% if g.user.role in MANAGE %}<form class="card filters" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div style="flex:2"><label>کتاب کا نام</label><input name="name" required></div><div><label>کلاس/کیٹیگری</label><select name="category_id"><option value="">سب</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>کل مقدار</label><input name="total_units" type="number" min="1" value="100"></div><div><label>اکائی</label><input name="unit_name" value="صفحات"></div><div style="flex:0"><button class="btn pri">شامل</button></div></form>{% endif %}
+<div class="card"><div class="tbl-wrap"><table><tr><th>کتاب</th><th>کلاس</th><th>کل</th><th></th></tr>
+  {% for k in items %}<tr><td><b>{{ k.name }}</b></td><td>{{ k.category.name if k.category else 'سب' }}</td><td class="num">{{ k.total_units }} <span class="small mut">{{ k.unit_name }}</span></td>
+    <td><div class="row" style="flex-wrap:nowrap"><a class="btn sm pri" href="{{ url_for('kitab_progress_page', kid=k.id) }}">پیش رفت درج کریں</a>
+      {% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('kitab_delete', kid=k.id) }}" data-confirm="کتاب اور اس کی پیش رفت حذف ہو گی۔ جاری رکھیں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form>{% endif %}</div></td></tr>
+  {% else %}<tr><td colspan="4" class="center mut">کوئی کتاب نہیں</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

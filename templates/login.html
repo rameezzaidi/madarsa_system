@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}لاگ ان — {{ S.madrasa_name }}{% endblock %}
+{% block public %}
+<div class="login-body">
+  <div class="login-shell">
+    <section class="ayat-panel">
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="ayat-box" id="ayat">
+        <div class="ayat-ar"></div>
+        <div class="ayat-ur"></div>
+        <div class="ayat-ref"></div>
+      </div>
+      <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+    <section class="login-form">
+      <img class="login-logo" src="/static/icons/icon-192.png" alt="">
+      <h1 class="center" style="margin-top:6px">{{ S.madrasa_name }}</h1>
+      <p class="center mut" style="margin:0 0 6px">{{ S.tagline }}</p>
+      <div class="login-clock" data-clock>--:--:--</div>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}" style="margin-top:10px">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post" style="margin-top:14px" autocomplete="on">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field"><label>یوزر نیم</label><input name="username" required autofocus autocomplete="username" dir="ltr" style="text-align:right"></div>
+        <div class="field"><label>پاس ورڈ</label><input name="password" type="password" required autocomplete="current-password" dir="ltr" style="text-align:right"></div>
+        <button class="btn pri block" type="submit">لاگ ان کریں</button>
+      </form>
+      {% if S.admission_open == "1" %}<p class="center" style="margin-top:12px"><a class="btn sm" href="/admission">📝 آن لائن داخلہ فارم</a></p>{% endif %}
+      <p class="small mut center" style="margin-top:14px">سپر ایڈمن • ایڈمن • استاد • والدین</p>
+      <div class="center"><a href="#" data-install hidden class="btn sm">📲 موبائل پر انسٹال کریں</a></div>
+      <p class="small mut center" data-ios-hint hidden>آئی فون: Safari میں شیئر ⬆ ← «Add to Home Screen»</p>
+    </section>
+  </div>
+</div>
+<script id="ayatData" type="application/json">[
+ {"ar":"إِنَّ مَعَ الْعُسْرِ يُسْرًا","ur":"بے شک مشکل کے ساتھ آسانی ہے۔","ref":"سورۃ الشرح • 94:6"},
+ {"ar":"وَقُل رَّبِّ زِدْنِي عِلْمًا","ur":"اور کہو: اے میرے رب! میرے علم میں اضافہ فرما۔","ref":"سورۃ طٰہٰ • 20:114"},
+ {"ar":"اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ","ur":"پڑھ اپنے رب کے نام سے جس نے پیدا کیا۔","ref":"سورۃ العلق • 96:1"},
+ {"ar":"وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ","ur":"اور ہم نے قرآن کو نصیحت کے لیے آسان کر دیا، تو کیا کوئی نصیحت حاصل کرنے والا ہے؟","ref":"سورۃ القمر • 54:17"},
+ {"ar":"إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ","ur":"بے شک ہم نے ہی اس قرآن کو نازل کیا اور ہم ہی اس کی حفاظت کرنے والے ہیں۔","ref":"سورۃ الحجر • 15:9"},
+ {"ar":"فَاذْكُرُونِي أَذْكُرْكُمْ","ur":"پس تم مجھے یاد کرو، میں تمہیں یاد کروں گا۔","ref":"سورۃ البقرۃ • 2:152"}
+]</script>
+{% endblock %}

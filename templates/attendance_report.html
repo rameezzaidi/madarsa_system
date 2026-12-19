@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}حاضری رپورٹ{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>حاضری رپورٹ</h1><button class="btn noprint" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button></div>
+<form class="card filters noprint" method="get">
+  <div><label>از تاریخ</label><input type="date" name="from" value="{{ d1.isoformat() }}"></div>
+  <div><label>تا تاریخ</label><input type="date" name="to" value="{{ d2.isoformat() }}"></div>
+  <div><label>کیٹیگری</label><select name="category"><option value="">سب</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if cid==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>وقت</label><select name="session"><option value="">دونوں</option>{% for k, v in SESSIONS.items() %}<option value="{{ k }}" {{ 'selected' if sess==k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri">رپورٹ</button></div>
+</form>
+<div class="card"><h3>خلاصہ ({{ d1|dmy }} سے {{ d2|dmy }})</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>رول</th><th>نام</th><th>کیٹیگری</th><th>حاضر</th><th>غیر حاضر</th><th>رخصت</th><th>دیر</th><th>فیصد</th></tr>
+  {% for s, c, tot, pct in rows %}
+  <tr><td class="num small">{{ s.roll_no }}</td><td><a href="{{ url_for('student_profile', sid=s.id) }}">{{ s.name }}</a></td><td>{{ s.category.name if s.category else '—' }}</td>
+    <td class="num">{{ c.present }}</td><td class="num" style="color:var(--danger)">{{ c.absent }}</td><td class="num">{{ c.leave }}</td><td class="num">{{ c.late }}</td>
+    <td>{% if pct is none %}—{% else %}<span class="badge {{ 'b-present' if pct>=85 else ('b-leave' if pct>=70 else 'b-absent') }} num">{{ pct }}%</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="center mut">کوئی طالب علم نہیں</td></tr>{% endfor %}
+</table></div></div>
+
+<div class="card" style="margin-top:16px"><h3>غیر حاضری کی فہرست (واٹس ایپ پیغام کے ساتھ)</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>تاریخ</th><th>وقت</th><th>نام</th><th>ولدیت</th><th class="noprint"></th></tr>
+  {% for a in absent %}
+  {% set s = a.student %}
+  <tr><td class="num small">{{ a.date|dmy }}</td><td>{{ SESSIONS[a.session] }}</td><td>{{ s.name }}</td><td>{{ s.father_name or '—' }}</td>
+    <td class="noprint">{% set msg = 'السلام علیکم! آپ کا بچہ ' ~ s.name ~ ' ' ~ (a.date|dmy) ~ ' کو ' ~ SESSIONS[a.session] ~ ' غیر حاضر ہے۔ — ' ~ S.madrasa_name %}
+      {% if s.phone %}<a class="btn sm" target="_blank" rel="noopener" href="{{ wa_link(s.phone, msg) }}">واٹس ایپ</a>{% else %}<span class="mut small">نمبر نہیں</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="center mut">اس مدت میں کوئی غیر حاضری نہیں 🎉</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}داخلہ فارم{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>آن لائن داخلہ فارم</h1><div class="small mut">عوامی لنک: <span class="ltr">/admission</span> (لاگ ان پیج پر بھی بٹن ہے)</div></div>
+  <div class="row">{% for k, v in [('pending','زیر غور'),('accepted','منظور'),('rejected','مسترد'),('all','سب')] %}<a class="btn sm {{ 'pri' if st==k }}" href="{{ url_for('admissions', status=k) }}">{{ v }}</a>{% endfor %}</div></div>
+{% for a in items %}
+<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:flex-start;gap:14px">
+  {% if a.photo %}<img class="avatar lg" src="{{ url_for('uploads', fn=a.photo) }}" alt="">{% endif %}
+  <div class="grow"><b>{{ a.name }}</b> <span class="mut">ولد {{ a.father_name or '—' }}</span>
+    <div class="small mut">فون: <span class="num">{{ a.phone }}</span> • مطلوبہ: {{ a.wanted or '—' }} • تاریخ پیدائش: {{ a.dob or '—' }} • <span class="num">{{ a.created|dmy }}</span></div>
+    <div class="small">{{ a.address }} {{ a.notes }}</div>
+    <span class="badge {{ {'pending':'b-leave','accepted':'b-ok','rejected':'b-err'}[a.status] }}">{{ {'pending':'زیر غور','accepted':'منظور','rejected':'مسترد'}[a.status] }}</span></div></div>
+  {% if a.status == 'pending' %}
+  <form method="post" action="{{ url_for('admission_decide', aid=a.id, action='accept') }}" class="row" style="margin-top:8px;align-items:flex-end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label>کیٹیگری</label><select name="category_id"><option value="">—</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.name==a.wanted }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" name="make_parent" value="1" checked> والدین کا لاگ ان بنائیں</label>
+    <button class="btn sm pri">منظور کریں اور طالب علم بنائیں</button></form>
+  <form method="post" action="{{ url_for('admission_decide', aid=a.id, action='reject') }}" style="margin-top:6px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">مسترد</button></form>
+  {% elif a.student_id %}<a class="btn sm" href="{{ url_for('student_profile', sid=a.student_id) }}">پروفائل</a>{% endif %}
+</div>
+{% else %}<div class="card center mut">کوئی فارم نہیں</div>{% endfor %}
+{% endblock %}

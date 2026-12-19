@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'صارف میں ترمیم' if u else 'نیا صارف' }}{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>{{ 'صارف میں ترمیم' if u else 'نیا صارف' }}</h1></div>
+<form class="card" method="post" style="max-width:720px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label>پورا نام *</label><input name="name" required value="{{ u.name if u }}"></div>
+    <div class="field"><label>یوزر نیم (انگریزی، بغیر خالی جگہ) *</label>
+      <input name="username" required dir="ltr" style="text-align:right" pattern="[A-Za-z0-9_.\-]+" value="{{ u.username if u }}" {{ 'readonly' if u }}></div>
+    <div class="field"><label>رول</label>
+      {% if u and (u.role=='superadmin' or u.id==g.user.id) %}<input value="{{ u.role_label }}" readonly><input type="hidden" name="role" value="{{ u.role }}">
+      {% else %}<select name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if pre_role==r }}>{{ ROLE_LABELS[r] }}</option>{% endfor %}</select>{% endif %}</div>
+    <div class="field"><label>فون / واٹس ایپ</label><input name="phone" dir="ltr" style="text-align:right" value="{{ u.phone if u }}"></div>
+    <div class="field"><label>{{ 'نیا پاس ورڈ (خالی = تبدیل نہیں)' if u else 'پاس ورڈ (کم از کم 6 حروف) *' }}</label>
+      <input name="password" type="text" dir="ltr" style="text-align:right" {{ '' if u else 'required' }} minlength="6" autocomplete="new-password"></div>
+    {% if u and u.id != g.user.id %}<div class="field"><label>حیثیت</label><select name="active"><option value="1" {{ 'selected' if u.active }}>فعال</option><option value="0" {{ 'selected' if not u.active }}>بند</option></select></div>{% endif %}
+  </div>
+  <div class="row"><button class="btn pri">محفوظ کریں</button><a class="btn" href="{{ url_for('users') }}">منسوخ</a></div>
+</form>
+{% if u and u.id != g.user.id and u.role != 'superadmin' %}
+<form class="card" method="post" action="{{ url_for('user_reset', uid=u.id) }}" data-confirm="نیا عارضی پاس ورڈ بنے گا اور پرانا بند ہو جائے گا۔ جاری رکھیں؟" style="margin-top:16px;max-width:520px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><h3>پاس ورڈ بھول گئے؟</h3>
+  <p class="small mut">عارضی پاس ورڈ بن جائے گا (واٹس ایپ لنک کے ساتھ)؛ صارف کو پہلے لاگ ان پر اپنا پاس ورڈ رکھنا ہو گا۔</p><button class="btn gold">پاس ورڈ ری سیٹ کریں</button></form>{% endif %}
+{% endblock %}

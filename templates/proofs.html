@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}آن لائن ادائیگی ثبوت{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>آن لائن ادائیگی کے ثبوت</h1>
+  <div class="row">{% for k, v in [('pending','زیر جائزہ'),('approved','منظور'),('rejected','مسترد'),('all','سب')] %}<a class="btn sm {{ 'pri' if st==k }}" href="{{ url_for('proofs', status=k) }}">{{ v }}</a>{% endfor %}</div></div>
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>تاریخ</th><th>طالب علم</th><th>فیس</th><th>رقم</th><th>طریقہ / ID</th><th>تصویر</th><th>حیثیت</th><th></th></tr>
+  {% for p in items %}
+  <tr><td class="small">{{ p.created|dmy }}</td><td><b>{{ p.fee.student.name }}</b></td><td class="small">{{ p.fee.title }} {{ period_label(p.fee.period) }}<br>بقایا <span class="num">{{ p.fee.balance|money }}</span></td>
+    <td class="num">{{ p.amount|money }}</td><td>{{ PROOF_METHODS.get(p.method) }}<br><span class="num small">{{ p.txn_id or '—' }}</span></td>
+    <td>{% if p.image %}<a target="_blank" href="{{ url_for('uploads', fn=p.image) }}">دیکھیں</a>{% else %}—{% endif %}</td>
+    <td><span class="badge {{ {'pending':'b-leave','approved':'b-ok','rejected':'b-err'}[p.status] }}">{{ {'pending':'زیر جائزہ','approved':'منظور','rejected':'مسترد'}[p.status] }}</span></td>
+    <td>{% if p.status == 'pending' %}<div class="row" style="flex-wrap:nowrap">
+      <form method="post" action="{{ url_for('proof_decide', pid=p.id, action='approve') }}" data-confirm="رقم موصول ہو چکی ہے؟ فیس درج ہو جائے گی۔"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm pri">منظور</button></form>
+      <form method="post" action="{{ url_for('proof_decide', pid=p.id, action='reject') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input name="note" placeholder="وجہ" style="width:110px;min-height:34px"><button class="btn sm danger">مسترد</button></form></div>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="center mut">کوئی ثبوت نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}ٹائم ٹیبل{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>ٹائم ٹیبل</h1></div>
+{% if not cats %}<div class="card center mut">کوئی کیٹیگری نہیں</div>{% else %}
+<form class="card filters noprint" method="get"><div><label>کیٹیگری</label><select name="category" onchange="this.form.submit()">{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id==cid }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button></div></form>
+<div class="card"><div class="tbl-wrap"><table class="ttgrid">
+  <tr><th>پیریڈ</th>{% for n, lab in DAYS %}<th>{{ lab }}</th>{% endfor %}</tr>
+  {% for p in periods %}<tr><td class="num"><b>{{ p }}</b></td>
+    {% for n, lab in DAYS %}{% set sl = grid.get((p, n)) %}<td>{% if sl %}<div class="slot"><b>{{ sl.subject }}</b><div class="small mut">{{ sl.teacher_name }} <span class="num">{{ sl.start }}{{ '–' + sl.end if sl.end }}</span></div>
+      {% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('timetable_delete', tid=sl.id) }}" class="noprint" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form>{% endif %}</div>{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="8" class="center mut">ٹائم ٹیبل ابھی خالی ہے</td></tr>{% endfor %}
+</table></div></div>
+{% if g.user.role in MANAGE %}
+<form class="card filters noprint" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="category_id" value="{{ cid }}">
+  <div style="flex:0 0 100%"><h3 style="margin:0">پیریڈ شامل کریں</h3></div>
+  <div><label>دن</label><select name="weekday">{% for n, lab in DAYS %}<option value="{{ n }}">{{ lab }}</option>{% endfor %}</select></div>
+  <div><label>پیریڈ نمبر</label><input type="number" name="period_no" min="1" value="1"></div>
+  <div><label>شروع</label><input name="start" placeholder="08:00" dir="ltr"></div><div><label>ختم</label><input name="end" placeholder="08:45" dir="ltr"></div>
+  <div><label>مضمون</label><input name="subject" required></div><div><label>استاد</label><input name="teacher_name"></div>
+  <div style="flex:0"><button class="btn pri">شامل کریں</button></div></form>{% endif %}
+{% endif %}
+{% endblock %}

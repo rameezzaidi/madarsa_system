@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}خرابی {{ code }}{% endblock %}
+{% macro box() %}
+<div class="card center" style="max-width:480px;margin:60px auto">
+  <div class="stat"><div class="val" style="text-align:center">{{ code }}</div></div>
+  <h2>{{ msg }}</h2>
+  <a class="btn pri" href="/">واپس مرکزی صفحے پر</a>
+</div>
+{% endmacro %}
+{% block body %}{{ box() }}{% endblock %}
+{% block public %}<div class="login-body">{{ box() }}</div>{% endblock %}

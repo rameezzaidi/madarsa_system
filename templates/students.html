@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}طلبہ{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <h1>طلبہ <span class="mut small">({{ p.total }})</span></h1>
+  <div class="row noprint">
+    {% if cat or text %}{% endif %}
+    <a class="btn" href="{{ url_for('cards', all=1) }}"><svg class="i"><use href="#i-card"/></svg>تمام کارڈز</a>
+    {% if g.user.role in MANAGE %}<a class="btn pri" href="{{ url_for('student_new') }}"><svg class="i"><use href="#i-plus"/></svg>نیا طالب علم</a>{% endif %}
+  </div>
+</div>
+<form class="card filters" method="get">
+  <div style="flex:2"><label>تلاش (نام / ولدیت / رول / فون)</label><input name="q" value="{{ text }}"></div>
+  <div><label>کیٹیگری</label><select name="category"><option value="">سب</option>
+    {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id==cat }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>حیثیت</label><select name="show">
+    <option value="active" {{ 'selected' if show=='active' }}>فعال</option>
+    <option value="inactive" {{ 'selected' if show=='inactive' }}>غیر فعال</option>
+    <option value="all" {{ 'selected' if show=='all' }}>سب</option></select></div>
+  <div style="flex:0"><button class="btn pri">تلاش</button></div>
+</form>
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th></th><th>رول</th><th>نام</th><th>ولدیت</th><th>کیٹیگری</th><th>رابطہ</th><th>حیثیت</th><th></th></tr>
+  {% for s in p.items %}
+  <tr>
+    <td>{% if s.photo %}<img class="avatar" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<span class="avatar">{{ s.name[:1] }}</span>{% endif %}</td>
+    <td class="num small">{{ s.roll_no }}</td>
+    <td><a href="{{ url_for('student_profile', sid=s.id) }}"><b>{{ s.name }}</b></a></td>
+    <td>{{ s.father_name or '—' }}</td>
+    <td>{{ s.category.name if s.category else '—' }}</td>
+    <td class="num small">{{ s.phone or '—' }}</td>
+    <td><span class="badge {{ 'b-ok' if s.active else 'b-err' }}">{{ 'فعال' if s.active else 'غیر فعال' }}</span></td>
+    <td class="noprint"><div class="row" style="flex-wrap:nowrap">
+      <a class="btn sm" href="{{ url_for('student_profile', sid=s.id) }}">پروفائل</a>
+      <a class="btn sm" href="{{ url_for('student_card', sid=s.id) }}">کارڈ</a>
+      {% if g.user.role in MANAGE %}<a class="btn sm" href="{{ url_for('student_edit', sid=s.id) }}">ترمیم</a>{% endif %}</div></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="center mut">کوئی طالب علم نہیں ملا</td></tr>{% endfor %}
+</table></div>
+{% if p.pages > 1 %}
+<div class="row" style="justify-content:center;margin-top:12px">
+  {% for n in range(1, p.pages + 1) %}
+  <a class="btn sm {{ 'pri' if n==p.page }}" href="{{ url_for('students', page=n, q=text, category=cat, show=show) }}">{{ n }}</a>
+  {% endfor %}
+</div>{% endif %}
+</div>
+{% endblock %}

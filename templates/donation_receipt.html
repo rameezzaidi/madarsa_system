@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}چندہ کی رسید{% endblock %}
+{% block body %}
+<div class="pagehead noprint"><h1>چندہ کی رسید</h1><div class="row"><button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button>
+  {% if d.phone %}<a class="btn" target="_blank" href="{{ wa_link(d.phone, 'جزاک اللہ! ' + S.madrasa_name + ' کو آپ کا ' + DONATION_KINDS.get(d.kind) + ' ' + ('%d' % d.amount) + ' روپے موصول ہوا۔ رسید نمبر ' + d.receipt_no) }}">واٹس ایپ</a>{% endif %}</div></div>
+<div class="rc" style="max-width:520px">
+  <div class="center"><h2 style="margin:0">{{ S.madrasa_name }}</h2><div class="small">{{ S.address }}</div><h3>رسیدِ {{ DONATION_KINDS.get(d.kind) }}</h3></div>
+  <table><tr><td>رسید نمبر</td><td class="num">{{ d.receipt_no }}</td></tr><tr><td>تاریخ</td><td class="num">{{ d.date|dmy }}</td></tr>
+    <tr><td>دینے والے کا نام</td><td>{{ d.donor }}</td></tr><tr><td>رقم</td><td class="num"><b>{{ d.amount|money }}</b> روپے</td></tr>{% if d.note %}<tr><td>نوٹ</td><td>{{ d.note }}</td></tr>{% endif %}</table>
+  <p class="center">جزاکم اللہ خیراً — اللہ تعالیٰ قبول فرمائے</p>
+  <div class="sig"><div>وصول کنندہ</div><div>مہر</div></div>
+</div>
+{% endblock %}

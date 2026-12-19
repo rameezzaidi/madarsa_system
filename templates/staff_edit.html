@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ e.name }}{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>{{ e.name }}</h1><a class="btn" href="{{ url_for('staff') }}">واپس</a></div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<form class="card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h3>تفصیل</h3>
+  <div class="field"><label>نام</label><input name="name" value="{{ e.name }}" required></div>
+  <div class="field"><label>عہدہ</label><input name="designation" value="{{ e.designation }}"></div>
+  <div class="field"><label>فون</label><input name="phone" value="{{ e.phone }}" dir="ltr" style="text-align:right"></div>
+  <div class="field"><label>ماہانہ تنخواہ</label><input name="salary" type="number" min="0" value="{{ e.salary }}"></div>
+  <div class="field"><label>حیثیت</label><select name="active"><option value="1" {{ 'selected' if e.active }}>فعال</option><option value="0" {{ 'selected' if not e.active }}>غیر فعال</option></select></div>
+  <button class="btn pri">محفوظ کریں</button>
+</form>
+<div class="card"><h3>ایڈوانس</h3>
+  <form method="post" action="{{ url_for('staff_advance', eid=e.id) }}" class="row" style="align-items:flex-end;margin-bottom:10px">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div style="flex:1"><label>رقم</label><input name="amount" type="number" min="1" required></div>
+    <div style="flex:2"><label>نوٹ</label><input name="note"></div>
+    <button class="btn pri">درج کریں</button></form>
+  <div class="tbl-wrap"><table><tr><th>تاریخ</th><th>رقم</th><th>نوٹ</th><th>حیثیت</th></tr>
+    {% for a in advances %}<tr><td class="small">{{ a.date|dmy }}</td><td class="num">{{ a.amount|money }}</td><td class="small">{{ a.note or '—' }}</td>
+      <td><span class="badge {{ 'b-present' if a.adjusted else 'b-leave' }}">{{ 'کٹ چکا' if a.adjusted else 'باقی' }}</span></td></tr>
+    {% else %}<tr><td colspan="4" class="center mut">کوئی ایڈوانس نہیں</td></tr>{% endfor %}</table></div>
+</div></div>
+{% endblock %}

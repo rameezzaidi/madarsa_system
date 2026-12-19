@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <h1>طالب علم کا پروفائل</h1>
+  <div class="row noprint">
+    <a class="btn" href="{{ url_for('student_card', sid=s.id) }}"><svg class="i"><use href="#i-card"/></svg>QR کارڈ</a>
+    {% if g.user.role in MANAGE %}
+    <a class="btn" href="{{ url_for('student_edit', sid=s.id) }}">ترمیم</a>
+    <a class="btn gold" href="{{ url_for('fee_new', student_id=s.id) }}">فیس واؤچر</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card glow">
+    <div class="row" style="gap:16px;align-items:flex-start">
+      {% if s.photo %}<img class="avatar lg" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<div class="avatar lg">{{ s.name[:1] }}</div>{% endif %}
+      <div class="grow">
+        <h2 style="margin:0">{{ s.name }}</h2>
+        <div class="mut">ولدیت: {{ s.father_name or '—' }}</div>
+        <div><span class="badge b-ok">{{ s.category.name if s.category else 'بغیر کیٹیگری' }}</span>
+          <span class="badge {{ 'b-ok' if s.active else 'b-err' }}">{{ 'فعال' if s.active else 'غیر فعال' }}</span></div>
+        <div class="small mut" style="margin-top:6px">رول: <span class="num">{{ s.roll_no }}</span> • فون: <span class="num">{{ s.phone or '—' }}</span></div>
+        <div class="small mut">داخلہ: {{ s.admission_date|dmy }} • ماہانہ فیس: <span class="num">{{ s.monthly_fee|money }}</span></div>
+        {% if s.address %}<div class="small mut">{{ s.address }}</div>{% endif %}
+        {% if s.parent %}<div class="small mut">والدین اکاؤنٹ: {{ s.parent.name }}</div>{% endif %}
+      </div>
+    </div>
+    {% if g.user.role in MANAGE %}
+    <div class="row noprint" style="margin-top:12px">
+      <form method="post" action="{{ url_for('student_regen', sid=s.id) }}" data-confirm="نیا QR بنانے پر پرانا کارڈ بند ہو جائے گا۔ جاری رکھیں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm">نیا QR بنائیں</button></form>
+      <form method="post" action="{{ url_for('student_toggle', sid=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm {{ 'danger' if s.active }}">{{ 'غیر فعال کریں' if s.active else 'فعال کریں' }}</button></form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card center">
+    <img src="{{ qr_uri(s.qr_token) }}" alt="QR" style="width:170px;height:170px;border-radius:12px;background:#fff;padding:6px">
+    <div class="num small mut">{{ s.qr_token }}</div>
+    <a class="btn sm noprint" href="{{ url_for('student_qr_png', sid=s.id) }}" download="{{ s.roll_no }}.png">QR ڈاؤن لوڈ</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>پچھلے 30 دن کی حاضری — <span class="num">{{ pct }}%</span></h3>
+  <div class="progress"><b style="width:{{ pct }}%"></b></div>
+  <div class="row" style="margin:10px 0">
+    {% for k, v in counts.items() %}<span class="badge b-{{ k }}">{{ STATUS[k] }}: <span class="num">{{ v }}</span></span>{% endfor %}
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th>تاریخ</th><th>دن</th><th>وقت</th><th>حیثیت</th><th>طریقہ</th></tr>
+    {% for r in recs %}
+    <tr><td class="num small">{{ r.date|dmy }}</td><td>{{ r.date|wd }}</td><td>{{ SESSIONS[r.session] }}</td>
+      <td><span class="badge b-{{ r.status }}">{{ STATUS[r.status] }}</span></td><td class="small mut">{{ 'QR' if r.method=='qr' else 'دستی' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="mut center">ابھی کوئی ریکارڈ نہیں</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+{% if g.user.role != 'teacher' %}
+<div class="card" style="margin-top:16px">
+  <div class="row between"><h3>فیس کا ریکارڈ</h3><span class="badge {{ 'b-err' if due else 'b-ok' }}">بقایا: <span class="num">{{ due|money }}</span></span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>مد</th><th>مہینہ</th><th>رقم</th><th>رعایت</th><th>ادا</th><th>بقایا</th><th>حیثیت</th><th></th></tr>
+    {% for f in fees %}
+    <tr><td>{{ f.title }}</td><td>{{ period_label(f.period) }}</td><td class="num">{{ f.amount|money }}</td><td class="num">{{ f.discount|money }}</td>
+      <td class="num">{{ f.paid|money }}</td><td class="num">{{ f.balance|money }}</td>
+      <td><span class="badge b-{{ f.status }}">{{ {'paid':'ادا','partial':'جزوی','unpaid':'بقایا'}[f.status] }}</span></td>
+      <td>{% if g.user.role in MANAGE %}<a class="btn sm" href="{{ url_for('fee_detail', fid=f.id) }}">کھولیں</a>
+        {% else %}{% for p in f.payments %}<a class="btn sm" href="{{ url_for('receipt', pid=p.id) }}">رسید</a> {% endfor %}{% if f.balance > 0 %}<a class="btn sm pri" href="{{ url_for('fee_proof', fid=f.id) }}">آن لائن ادائیگی</a>{% endif %}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="8" class="mut center">ابھی کوئی فیس نہیں</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endif %}
+
+{% set X = profile_extras(s) %}
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>حفظ / سبق</h3>
+    <div class="row between"><span>مکمل پارے: <b class="num">{{ s.para_done }}/30</b></span>
+      {% if g.user.role in STAFF %}<form method="post" action="{{ url_for('student_para', sid=s.id) }}" class="row noprint"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input name="para_done" type="number" min="0" max="30" value="{{ s.para_done }}" class="markin"><button class="btn sm">اپڈیٹ</button></form>{% endif %}</div>
+    <div class="progress"><b style="width:{{ (s.para_done * 100 / 30)|round|int }}%"></b></div>
+    <div class="tbl-wrap" style="margin-top:8px"><table><tr><th>تاریخ</th><th>قسم</th><th>تفصیل</th><th>معیار</th></tr>
+      {% for x in X.sabaq %}<tr><td class="small num">{{ x.date|dmy }}</td><td>{{ KINDS[x.kind] }}</td><td class="small" style="white-space:normal">{{ x.text }}</td><td><span class="badge {{ 'b-err' if x.quality in ('weak','naga') else 'b-ok' }}">{{ QUALITY[x.quality] }}</span></td></tr>
+      {% else %}<tr><td colspan="4" class="mut center">ابھی کوئی ریکارڈ نہیں</td></tr>{% endfor %}</table></div></div>
+  <div class="card"><h3>امتحانات</h3>
+    <div class="tbl-wrap"><table><tr><th>امتحان</th><th>%</th><th>گریڈ</th><th></th></tr>
+      {% for e in X.exams %}<tr><td>{{ e.exam.name }}</td><td class="num">{{ e.pct }}</td><td class="num"><b>{{ e.grade }}</b></td><td><a class="btn sm" href="{{ url_for('report_card', eid=e.exam.id, sid=s.id) }}">رپورٹ کارڈ</a></td></tr>
+      {% else %}<tr><td colspan="4" class="mut center">ابھی کوئی رزلٹ نہیں</td></tr>{% endfor %}</table></div>
+    {% if X.room or s.is_boarder %}<p class="small mut">بورڈر • کمرہ: {{ X.room.name if X.room else '—' }}</p>{% endif %}
+    {% if s.discount_pct %}<p class="small mut">ذاتی رعایت: <span class="num">{{ s.discount_pct }}%</span></p>{% endif %}</div>
+</div>
+
+{% if g.user.role in STAFF %}
+<div class="card" style="margin-top:16px"><h3>نظم و ضبط / ملاقات نوٹس</h3>
+  <form method="post" action="{{ url_for('note_add', sid=s.id) }}" class="row noprint" style="align-items:flex-end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label>قسم</label><select name="kind">{% for k, v in NOTE_KINDS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div style="flex:1;min-width:200px"><label>نوٹ</label><input name="text" required maxlength="500"></div><button class="btn pri">شامل کریں</button></form>
+  {% for n in X.notes %}<div class="notice" style="margin-top:8px"><b>{{ NOTE_KINDS[n.kind] }}</b> <span class="small mut">{{ n.date|dmy }} • {{ n.by_name }}</span><div>{{ n.text }}</div>
+    {% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('note_delete', nid=n.id) }}" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form>{% endif %}</div>{% endfor %}
+</div>
+<div class="card noprint" style="margin-top:16px"><h3><svg class="i"><use href="#i-spark"/></svg> AI معاون</h3>
+  {% if ai_ready() %}<div class="row">
+    <button class="btn sm" data-ai-student="{{ url_for('ai_student', sid=s.id) }}" data-mode="summary">کارکردگی کا خلاصہ</button>
+    <button class="btn sm" data-ai-student="{{ url_for('ai_student', sid=s.id) }}" data-mode="absent_msg">غیر حاضری پیغام</button>
+    <button class="btn sm" data-ai-student="{{ url_for('ai_student', sid=s.id) }}" data-mode="fee_msg">فیس یاد دہانی پیغام</button>
+    <button class="btn sm" data-ai-student="{{ url_for('ai_student', sid=s.id) }}" data-mode="praise_msg">مبارکباد پیغام</button></div>
+  <div id="ai-out" class="ai-out" hidden style="margin-top:8px"></div><script src="/static/js/ai.js" defer></script>
+  {% else %}<span class="mut small">AI کی key سیٹنگز میں لگائیں</span>{% endif %}</div>
+{% elif g.user.role == 'parent' %}
+<div class="card" style="margin-top:16px"><h3>اساتذہ کے نوٹس</h3>{% for n in X.notes %}<div class="notice" style="margin-top:6px"><b>{{ NOTE_KINDS[n.kind] }}</b> <span class="small mut">{{ n.date|dmy }}</span><div>{{ n.text }}</div></div>{% else %}<span class="mut small">کوئی نوٹ نہیں</span>{% endfor %}
+  <div class="row noprint" style="margin-top:10px"><a class="btn sm" href="{{ url_for('leaves') }}">رخصت کی درخواست</a><a class="btn sm" href="{{ url_for('ai_chat') }}">AI سے پوچھیں</a></div></div>
+{% endif %}
+
+{% set KP = kitab_progress_for(s) %}{% if KP %}
+<div class="card" style="margin-top:16px"><h3>کتب وار پیش رفت</h3>
+  {% for x in KP %}<div style="margin:6px 0"><div class="row between"><span>{{ x.k.name }}</span><span class="num small">{{ x.done }}/{{ x.k.total_units }} {{ x.k.unit_name }} — {{ x.pct }}%</span></div><div class="progress"><b style="width:{{ x.pct }}%"></b></div></div>{% endfor %}</div>{% endif %}
+{% if g.user.role in STAFF %}<div class="card noprint" style="margin-top:16px"><h3>سرٹیفکیٹ</h3><div class="row">{% for k, v in CERT_KINDS.items() %}<a class="btn sm" target="_blank" href="{{ url_for('certificate', sid=s.id, kind=k) }}">{{ v[0] }}</a>{% endfor %}</div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'ترمیم' if s else 'نیا طالب علم' }}{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>{{ 'طالب علم میں ترمیم' if s else 'نیا طالب علم' }}</h1></div>
+<form class="card" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label>نام *</label><input name="name" required value="{{ s.name if s }}"></div>
+    <div class="field"><label>ولدیت (والد کا نام)</label><input name="father_name" value="{{ s.father_name if s }}"></div>
+    <div class="field"><label>رول نمبر</label><input name="roll_no" class="num" value="{{ roll }}"></div>
+    <div class="field"><label>کیٹیگری (حفظ / ناظرہ / وغیرہ)</label>
+      <select name="category_id"><option value="">— منتخب کریں —</option>
+      {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if s and s.category_id==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>والدین اکاؤنٹ (پورٹل کے لیے)</label>
+      <select name="parent_id"><option value="">— ابھی نہیں —</option>
+      {% for p in parents %}<option value="{{ p.id }}" {{ 'selected' if s and s.parent_id==p.id }}>{{ p.name }} ({{ p.username }})</option>{% endfor %}</select>
+      <div class="small mut"><a href="{{ url_for('user_new', role='parent') }}">نیا والدین اکاؤنٹ بنائیں</a></div></div>
+    <div class="field"><label>فون / واٹس ایپ (03xx…)</label><input name="phone" class="num" dir="ltr" style="text-align:right" value="{{ s.phone if s }}"></div>
+    <div class="field"><label>ماہانہ فیس (روپے) — خالی چھوڑیں تو کیٹیگری والی لگے گی</label><input name="monthly_fee" type="number" min="0" value="{{ s.monthly_fee if s else '' }}"></div>
+    <div class="field"><label>ذاتی رعایت % (یتیم/مستحق: 100 = مکمل مفت)</label><input name="discount_pct" type="number" min="0" max="100" value="{{ s.discount_pct if s else 0 }}"></div>
+    <div class="field"><label>مکمل پارے (0–30)</label><input name="para_done" type="number" min="0" max="30" value="{{ s.para_done if s else 0 }}"></div>
+    <div class="field"><label>ہاسٹل</label><select name="is_boarder"><option value="0">ڈے اسکالر</option><option value="1" {{ 'selected' if s and s.is_boarder }}>بورڈر</option></select></div>
+    <div class="field"><label>کمرہ (بورڈر کے لیے)</label><select name="room_id"><option value="">—</option>{% for r in all_rooms() %}<option value="{{ r.id }}" {{ 'selected' if s and s.room_id==r.id }}>{{ r.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>داخلے کی تاریخ</label><input name="admission_date" type="date" value="{{ (s.admission_date if s else today).isoformat() }}"></div>
+    <div class="field full"><label>پتہ</label><input name="address" value="{{ s.address if s }}"></div>
+    <div class="field"><label>نوٹ</label><input name="notes" value="{{ s.notes if s }}"></div>
+    <div class="field"><label>تصویر (کارڈ پر لگے گی)</label><input type="file" name="photo" accept="image/*" capture="user"></div>
+    {% if s %}<div class="field"><label>حیثیت</label><select name="active"><option value="1" {{ 'selected' if s.active }}>فعال</option><option value="0" {{ 'selected' if not s.active }}>غیر فعال</option></select></div>{% endif %}
+  </div>
+  <div class="row"><button class="btn pri">محفوظ کریں</button><a class="btn" href="{{ url_for('students') }}">منسوخ</a></div>
+</form>
+{% endblock %}

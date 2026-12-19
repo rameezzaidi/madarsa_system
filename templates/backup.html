@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}بیک اپ{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>بیک اپ / ریسٹور</h1></div>
+{% if not is_sqlite %}<div class="card">آپ PostgreSQL استعمال کر رہے ہیں؛ بیک اپ کے لیے <span class="ltr">pg_dump</span> استعمال کریں۔</div>{% else %}
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>بیک اپ ڈاؤن لوڈ</h3><p class="small mut">پورا ڈیٹا بیس ایک فائل میں۔ باقاعدگی سے محفوظ جگہ رکھیں۔ (تصاویر <span class="ltr">instance/uploads</span> فولڈر میں الگ ہیں)</p>
+  <a class="btn pri" href="{{ url_for('backup_download') }}"><svg class="i"><use href="#i-download"/></svg>بیک اپ لیں</a></div>
+<form class="card" method="post" action="{{ url_for('backup_restore') }}" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h3>ریسٹور</h3><p class="small mut" style="color:var(--danger)">موجودہ ڈیٹا بدل جائے گا (پہلے خودکار کاپی بنتی ہے)۔ بعد میں سرور دوبارہ چلائیں۔</p>
+  <div class="field"><input type="file" name="file" accept=".db" required></div>
+  <div class="field"><label>تصدیق کے لیے RESTORE لکھیں</label><input name="confirm" dir="ltr" required></div><button class="btn danger">ریسٹور</button></form></div>
+<div class="card" style="margin-top:16px"><div class="row between"><h3>خودکار بیک اپ (روزانہ رات 2 بجے کے بعد)</h3>
+  <form method="post" action="{{ url_for('backup_make') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm pri">ابھی بیک اپ بنائیں</button></form></div>
+  <div class="tbl-wrap"><table><tr><th>فائل</th><th>وقت</th><th>سائز</th><th></th></tr>
+    {% for f in backup_files() %}<tr><td class="ltr small">{{ f.name }}</td><td class="num small">{{ f.at|dmy }} {{ f.at|tm }}</td><td class="num small">{{ f.size }} KB</td><td><a class="btn sm" href="{{ url_for('backup_file', name=f.name) }}">ڈاؤن لوڈ</a></td></tr>
+    {% else %}<tr><td colspan="4" class="center mut">ابھی کوئی خودکار بیک اپ نہیں</td></tr>{% endfor %}</table></div>
+  <p class="small mut">نوٹ: بیک اپ سرور ہی میں رکھے جاتے ہیں۔ سرور خراب ہو جائے تو یہ بھی جا سکتے ہیں، اس لیے ہفتے میں ایک بار ڈاؤن لوڈ کر کے کہیں اور محفوظ کریں۔</p></div>{% endif %}
+{% endblock %}

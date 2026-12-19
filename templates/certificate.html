@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}سرٹیفکیٹ — {{ s.name }}{% endblock %}
+{% block body %}
+<style>@page{size:A4 landscape;margin:8mm}
+.cert{width:277mm;max-width:100%;margin:0 auto;aspect-ratio:297/210;background:#fffdf6;color:#0b1730;border:3px solid #b8860b;outline:2px solid #0a8f6e;outline-offset:-12px;border-radius:6px;padding:14mm 18mm;text-align:center;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.cert h1{font-size:2.4rem;margin:2px 0;color:#0a6e55}.cert .nm{font-size:2.2rem;color:#b8860b;margin:6px 0}.cert .bd{font-size:1.35rem;line-height:2.6;max-width:210mm;margin:auto}
+@media print{.cert{width:100%;height:194mm;aspect-ratio:auto}}</style>
+<div class="pagehead noprint"><h1>سرٹیفکیٹ</h1><button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button></div>
+<form method="get" class="card filters noprint"><div><label>قسم</label><select name="kind" onchange="this.form.submit()">{% for k, v in kinds.items() %}<option value="{{ k }}" {{ 'selected' if kind==k }}>{{ v[0] }}</option>{% endfor %}</select></div>
+  <div><label>عنوان (اختیاری)</label><input name="title" value="{{ request.args.get('title','') }}"></div>
+  <div style="flex:2"><label>متن (اختیاری؛ {name} {father} {para} استعمال کریں)</label><input name="text" value="{{ request.args.get('text','') }}"></div>
+  <div><label>تاریخ</label><input type="date" name="date" value="{{ d.isoformat() }}"></div><div style="flex:0"><button class="btn">تازہ کریں</button></div></form>
+<div class="cert">
+  <div><img src="/static/icons/icon-192.png" width="60" alt=""><div style="font-size:1.5rem"><b>{{ S.madrasa_name }}</b></div><div class="small">{{ S.tagline }}</div></div>
+  <div><h1>{{ title }}</h1><div class="nm"><b>{{ s.name }}</b></div><div class="bd">{{ body }}</div></div>
+  <div class="row between" style="font-size:1rem"><div>تاریخ: <span class="num">{{ d|dmy }}</span></div><div style="border-top:1px solid #0b1730;padding:0 30px">مہتمم</div><div style="border-top:1px solid #0b1730;padding:0 30px">استاد</div></div>
+</div>
+{% endblock %}

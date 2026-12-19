@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "مدرسہ پرو",
+    "slug": "madrasa-pro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.madrasapro.app",
+      "permissions": ["CAMERA"]
+    },
+    "ios": { "bundleIdentifier": "com.madrasapro.app", "infoPlist": { "NSCameraUsageDescription": "QR حاضری اسکین کرنے کے لیے کیمرہ درکار ہے" } }
+  }
+}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}QR کارڈز{% endblock %}
+{% block body %}
+<div class="pagehead noprint"><h1>QR کارڈز</h1>
+  {% if items %}<button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ کریں ({{ items|length }})</button>{% endif %}</div>
+
+{% if not single %}
+<form class="card filters noprint" method="get">
+  <div><label>کیٹیگری</label><select name="category"><option value="">— منتخب کریں —</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if cat==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri">کارڈز بنائیں</button></div>
+  <div style="flex:0"><a class="btn" href="{{ url_for('cards', all=1) }}">سب طلبہ</a></div>
+</form>
+{% endif %}
+
+{% if items is none %}
+<div class="card center mut">کیٹیگری منتخب کریں یا «سب طلبہ» دبائیں۔ پرنٹ کے وقت براؤزر میں <b>Background graphics</b> آن رکھیں اور A4 سائز چنیں (ایک صفحے پر 10 کارڈ)۔</div>
+{% else %}
+<div class="idcards">
+  {% for s in items %}
+  <div class="idc">
+    <div class="hd"><img src="/static/icons/icon-192.png" alt=""><div><b>{{ S.madrasa_name }}</b><span>شناختی کارڈ برائے حاضری</span></div></div>
+    <div class="bd">
+      {% if s.photo %}<img class="ph" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<div class="ph">{{ s.name[:1] }}</div>{% endif %}
+      <div class="inf">
+        <b>{{ s.name }}</b>
+        <div><em>ولدیت:</em> {{ s.father_name or '—' }}</div>
+        <div><em>کیٹیگری:</em> {{ s.category.name if s.category else '—' }}</div>
+        {% if S.phone %}<div><em>رابطہ:</em> <span class="ltr">{{ S.phone }}</span></div>{% endif %}
+      </div>
+      <img class="qr" src="{{ qr_uri(s.qr_token, 6) }}" alt="QR">
+    </div>
+    <div class="ft"><span class="roll">ID {{ s.roll_no }}</span><span>{{ s.qr_token }}</span></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

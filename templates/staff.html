@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}اسٹاف{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>اسٹاف / اساتذہ</h1>
+  <div class="row"><a class="btn" href="{{ url_for('staff_attendance') }}">اسٹاف حاضری</a><a class="btn" href="{{ url_for('payroll') }}">تنخواہ</a></div></div>
+<form class="card filters" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div><label>نام</label><input name="name" required></div>
+  <div><label>عہدہ</label><input name="designation" placeholder="استاد / قاری / خادم"></div>
+  <div><label>فون</label><input name="phone" dir="ltr" style="text-align:right"></div>
+  <div><label>ماہانہ تنخواہ</label><input name="salary" type="number" min="0" value="0"></div>
+  <div style="flex:0"><button class="btn pri">شامل کریں</button></div>
+</form>
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>نام</th><th>عہدہ</th><th>فون</th><th>تنخواہ</th><th>حیثیت</th><th></th></tr>
+  {% for e in items %}
+  <tr><td><b>{{ e.name }}</b></td><td>{{ e.designation or '—' }}</td><td class="num small">{{ e.phone or '—' }}</td><td class="num">{{ e.salary|money }}</td>
+    <td><span class="badge {{ 'b-present' if e.active else 'b-absent' }}">{{ 'فعال' if e.active else 'غیر فعال' }}</span></td>
+    <td><div class="row" style="flex-wrap:nowrap"><a class="btn sm" href="{{ url_for('staff_edit', eid=e.id) }}">ترمیم / ایڈوانس</a><a class="btn sm" href="{{ url_for('staff_card', eid=e.id) }}">QR کارڈ</a></div></td></tr>
+  {% else %}<tr><td colspan="6" class="center mut">کوئی اسٹاف نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

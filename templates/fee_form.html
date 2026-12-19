@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}فیس واؤچر{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>الگ فیس واؤچر (داخلہ / امتحان / دیگر)</h1></div>
+<form class="card" method="post" style="max-width:720px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field full"><label>طالب علم *</label>
+      <select name="student_id" required><option value="">— منتخب کریں —</option>
+      {% for s in studs %}<option value="{{ s.id }}" {{ 'selected' if sid==s.id }}>{{ s.roll_no }} — {{ s.name }} ({{ s.category.name if s.category else '' }})</option>{% endfor %}</select></div>
+    <div class="field"><label>مد *</label><input name="title" required value="داخلہ فیس"></div>
+    <div class="field"><label>مہینہ (اختیاری)</label><select name="period"><option value="">—</option>{% for p in periods %}<option value="{{ p }}">{{ period_label(p) }}</option>{% endfor %}</select></div>
+    <div class="field"><label>رقم *</label><input name="amount" type="number" min="1" required></div>
+    <div class="field"><label>رعایت</label><input name="discount" type="number" min="0" value="0"></div>
+    <div class="field"><label>آخری تاریخ</label><input name="due_date" type="date"></div>
+  </div>
+  <div class="row"><button class="btn pri">واؤچر بنائیں</button><a class="btn" href="{{ url_for('fees') }}">منسوخ</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}فیس واؤچر{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>{{ f.title }} — {{ period_label(f.period) }}</h1>
+  <div class="mut"><a href="{{ url_for('student_profile', sid=f.student.id) }}">{{ f.student.name }}</a> • رول <span class="num">{{ f.student.roll_no }}</span> • {{ f.student.category.name if f.student.category else '' }}</div></div>
+  <span class="badge b-{{ f.status }}" style="font-size:1rem">{{ {'paid':'ادا شدہ','partial':'جزوی ادا','unpaid':'بقایا'}[f.status] }}</span></div>
+
+<div class="grid g4">
+  <div class="card stat"><span class="lbl">رقم</span><span class="val">{{ f.amount|money }}</span></div>
+  <div class="card stat gold"><span class="lbl">رعایت</span><span class="val">{{ f.discount|money }}</span></div>
+  <div class="card stat blue"><span class="lbl">ادا</span><span class="val">{{ f.paid|money }}</span></div>
+  <div class="card stat red"><span class="lbl">بقایا</span><span class="val">{{ f.balance|money }}</span></div>
+</div>
+
+<div class="grid g2" style="margin-top:16px">
+  <div class="card">
+    <h3>رقم وصول کریں</h3>
+    {% if f.balance > 0 %}
+    <form method="post" action="{{ url_for('fee_pay', fid=f.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label>رقم (زیادہ سے زیادہ {{ f.balance|money }})</label><input name="amount" type="number" min="1" max="{{ f.balance }}" value="{{ f.balance }}" required></div>
+      <div class="field"><label>نوٹ</label><input name="note"></div>
+      <button class="btn pri">وصول کریں اور رسید بنائیں</button>
+    </form>
+    {% else %}<p class="mut">یہ فیس مکمل ادا ہو چکی ہے ✔</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>واؤچر میں ترمیم</h3>
+    <form method="post" action="{{ url_for('fee_edit', fid=f.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="field"><label>مد</label><input name="title" value="{{ f.title }}"></div>
+        <div class="field"><label>رقم</label><input name="amount" type="number" min="0" value="{{ f.amount }}"></div>
+        <div class="field"><label>رعایت</label><input name="discount" type="number" min="0" value="{{ f.discount }}"></div>
+      </div>
+      <div class="row"><button class="btn">اپڈیٹ</button></div>
+    </form>
+    {% if not f.payments %}
+    <form method="post" action="{{ url_for('fee_delete', fid=f.id) }}" data-confirm="یہ فیس واؤچر حذف کریں؟" style="margin-top:8px">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">واؤچر حذف کریں</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px"><h3>ادائیگیاں</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>رسید نمبر</th><th>رقم</th><th>تاریخ</th><th>وصول کنندہ</th><th>نوٹ</th><th></th></tr>
+  {% for p in f.payments %}
+  <tr><td class="num small">{{ p.receipt_no }}</td><td class="num">{{ p.amount|money }}</td><td class="small">{{ p.paid_on|dmy }} {{ p.paid_on|tm }}</td>
+    <td>{{ p.receiver.name if p.receiver else '—' }}</td><td>{{ p.note or '—' }}</td><td><a class="btn sm" href="{{ url_for('receipt', pid=p.id) }}">رسید</a></td></tr>
+  {% else %}<tr><td colspan="6" class="center mut">ابھی کوئی ادائیگی نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

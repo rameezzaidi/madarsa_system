@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}اسٹاف کارڈ{% endblock %}
+{% block body %}
+<div class="pagehead noprint"><h1>اسٹاف QR کارڈ</h1><button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button></div>
+<div class="idcards">
+  <div class="idc">
+    <div class="hd"><img src="/static/icons/icon-192.png" alt=""><div><b>{{ S.madrasa_name }}</b><span>اسٹاف حاضری کارڈ</span></div></div>
+    <div class="bd">
+      <div class="ph">{{ e.name[:1] }}</div>
+      <div class="inf"><b>{{ e.name }}</b><div><em>عہدہ:</em> {{ e.designation or '—' }}</div>{% if e.phone %}<div><em>فون:</em> <span class="ltr">{{ e.phone }}</span></div>{% endif %}</div>
+      <img class="qr" src="{{ qr_uri(e.qr_token, 6) }}" alt="QR">
+    </div>
+    <div class="ft"><span class="roll">STAFF</span><span>{{ e.qr_token }}</span></div>
+  </div>
+</div>
+{% endblock %}

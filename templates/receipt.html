@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}رسید {{ p.receipt_no }}{% endblock %}
+{% block body %}
+<div class="pagehead noprint"><h1>فیس رسید</h1>
+  <div class="row"><button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button>
+  <a class="btn" href="{{ url_for('student_profile', sid=s.id) }}">طالب علم</a></div></div>
+<div class="receipt">
+  <h2>{{ S.madrasa_name }}</h2>
+  <div class="center small">{{ S.address }} {% if S.phone %}• <span class="num">{{ S.phone }}</span>{% endif %}</div>
+  <hr style="border:0;border-top:1px dashed #0aa57f;margin:10px 0">
+  <div class="row between"><b>رسید نمبر: <span class="num">{{ p.receipt_no }}</span></b><span>{{ p.paid_on|dmy }} {{ p.paid_on|tm }}</span></div>
+  <table style="margin-top:8px">
+    <tr><td>طالب علم</td><td><b>{{ s.name }}</b></td></tr>
+    <tr><td>ولدیت</td><td>{{ s.father_name or '—' }}</td></tr>
+    <tr><td>رول / کیٹیگری</td><td><span class="num">{{ s.roll_no }}</span> / {{ s.category.name if s.category else '—' }}</td></tr>
+    <tr><td>مد</td><td>{{ f.title }} — {{ period_label(f.period) }}</td></tr>
+    <tr><td>کل واجب</td><td class="num">{{ f.net|money }}</td></tr>
+    <tr><td><b>اس رسید کی رقم</b></td><td class="num"><b style="font-size:1.2rem">{{ p.amount|money }}</b></td></tr>
+    <tr><td>کل ادا</td><td class="num">{{ f.paid|money }}</td></tr>
+    <tr><td>بقایا</td><td class="num">{{ f.balance|money }}</td></tr>
+    <tr><td>وصول کنندہ</td><td>{{ p.receiver.name if p.receiver else '—' }}</td></tr>
+  </table>
+  <p class="center small" style="margin-top:12px">{{ S.receipt_note }}</p>
+</div>
+{% endblock %}

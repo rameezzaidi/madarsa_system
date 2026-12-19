@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}سبق / سبقی / منزل{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>سبق / سبقی / منزل</h1></div>
+<form class="card filters" method="get">
+  <div><label>تاریخ</label><input type="date" name="date" value="{{ d.isoformat() }}"></div>
+  <div><label>قسم</label><select name="kind">{% for k, v in KINDS.items() %}<option value="{{ k }}" {{ 'selected' if kind==k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>کیٹیگری</label><select name="category">{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if cid==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri">دکھائیں</button></div>
+</form>
+{% if not cats %}<div class="card center mut">کوئی کیٹیگری الاٹ نہیں ہوئی۔</div>{% else %}
+<form method="post" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ d.isoformat() }}"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="category" value="{{ cid }}">
+  <b>{{ d|wd }} {{ d|dmy }} — {{ KINDS[kind] }}</b>
+  <div class="small mut">مثال: «پارہ 5، رکوع 3 سے 5» یا «صفحہ 12 تا 14»۔ خالی چھوڑیں تو اندراج نہیں ہو گا؛ غیر حاضر ہو تو معیار «ناغہ» چنیں۔</div>
+  {% for s in rows %}
+  {% set r = ex.get(s.id) %}
+  <div class="att-row">
+    {% if s.photo %}<img class="avatar" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<span class="avatar">{{ s.name[:1] }}</span>{% endif %}
+    <div style="min-width:130px"><b>{{ s.name }}</b><div class="small mut">پارے: <span class="num">{{ s.para_done }}</span>/30</div></div>
+    <input name="t_{{ s.id }}" value="{{ r.text if r }}" placeholder="آج کا {{ KINDS[kind] }}" style="flex:1;min-width:180px">
+    <select name="q_{{ s.id }}" style="width:auto">{% for k, v in QUALITY.items() %}<option value="{{ k }}" {{ 'selected' if (r.quality if r else 'good')==k }}>{{ v }}</option>{% endfor %}</select>
+  </div>
+  {% else %}<div class="center mut" style="padding:20px">کوئی فعال طالب علم نہیں</div>{% endfor %}
+  {% if rows %}<div class="sticky-save"><span></span><button class="btn pri">محفوظ کریں</button></div>{% endif %}
+</form>{% endif %}
+{% endblock %}

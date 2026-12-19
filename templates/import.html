@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}امپورٹ{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>Excel / CSV سے طلبہ امپورٹ</h1><a class="btn" href="{{ url_for('import_template') }}"><svg class="i"><use href="#i-download"/></svg>ٹیمپلیٹ</a></div>
+<form class="card" method="post" enctype="multipart/form-data" style="max-width:620px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <p>پہلی قطار میں کالم کے نام (انگریزی میں): <span class="ltr num small">name, father_name, category, phone, address, monthly_fee, parent_username</span></p>
+  <p class="small mut">صرف <b>name</b> ضروری ہے۔ نئی کیٹیگری خود بن جاتی ہے۔ رول نمبر اور QR خود بنتے ہیں۔ فائل .xlsx یا .csv ہو سکتی ہے۔</p>
+  <div class="field"><input type="file" name="file" accept=".xlsx,.csv" required></div><button class="btn pri">امپورٹ کریں</button>
+  {% if report %}<p><b>{{ report.added }}</b> طلبہ شامل ہوئے۔</p>{% endif %}</form>
+{% endblock %}

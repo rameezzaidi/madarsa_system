@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}کیٹیگریز{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>کیٹیگریز <span class="mut small">(حفظ، ناظرہ، قاعدہ وغیرہ)</span></h1></div>
+<form class="card filters" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div style="flex:2"><label>نئی کیٹیگری کا نام</label><input name="name" required placeholder="مثلاً: حفظ"></div>
+  <div><label>ماہانہ فیس (ڈیفالٹ)</label><input name="fee" type="number" min="0" value="500"></div>
+  <div><label>استاد</label><select name="teacher_id"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri"><svg class="i"><use href="#i-plus"/></svg>شامل کریں</button></div>
+</form>
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>نام</th><th>فیس</th><th>استاد</th><th>طلبہ</th><th></th></tr>
+  {% for c in cats %}
+  <tr>
+    <td><input form="ce{{ c.id }}" name="name" value="{{ c.name }}" style="min-width:130px"></td>
+    <td><input form="ce{{ c.id }}" name="fee" type="number" min="0" value="{{ c.fee }}" style="min-width:90px"></td>
+    <td><select form="ce{{ c.id }}" name="teacher_id" style="min-width:150px"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if c.teacher_id==t.id }}>{{ t.name }}</option>{% endfor %}</select></td>
+    <td class="num">{{ c.students|length }}</td>
+    <td><div class="row" style="flex-wrap:nowrap">
+      <button form="ce{{ c.id }}" class="btn sm pri">محفوظ</button>
+      <button form="cd{{ c.id }}" class="btn sm danger">حذف</button></div>
+      <form id="ce{{ c.id }}" method="post" action="{{ url_for('category_edit', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"></form>
+      <form id="cd{{ c.id }}" method="post" action="{{ url_for('category_delete', cid=c.id) }}" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"></form></td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="mut center">ابھی کوئی کیٹیگری نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

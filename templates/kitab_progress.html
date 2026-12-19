@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ k.name }}{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>{{ k.name }}</h1><div class="small mut">کل <span class="num">{{ k.total_units }}</span> {{ k.unit_name }} — ہر طالب علم کے کتنے مکمل ہوئے</div></div><a class="btn" href="{{ url_for('kitabs') }}">واپس</a></div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for s in studs %}{% set v = prog.get(s.id) %}<div class="att-row"><b style="min-width:160px">{{ s.name }}</b>
+    <input class="markin num" type="number" min="0" max="{{ k.total_units }}" name="d_{{ s.id }}" value="{{ v if v is not none else '' }}">
+    <div class="progress grow" style="min-width:120px"><b style="width:{{ ((v or 0) * 100 / k.total_units)|round|int }}%"></b></div><span class="num small">{{ ((v or 0) * 100 / k.total_units)|round|int }}%</span></div>
+  {% else %}<div class="center mut" style="padding:20px">کوئی طالب علم نہیں</div>{% endfor %}
+  {% if studs %}<div class="sticky-save"><span></span><button class="btn pri">محفوظ کریں</button></div>{% endif %}</form>
+{% endblock %}

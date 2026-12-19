@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}لائبریری{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>لائبریری</h1></div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+{% if g.user.role in MANAGE %}<form class="card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="book"><h3>کتاب شامل کریں</h3>
+  <div class="form-grid"><div class="field"><label>نام</label><input name="title" required></div><div class="field"><label>مصنف</label><input name="author"></div><div class="field"><label>الماری/شیلف</label><input name="shelf"></div><div class="field"><label>کاپیاں</label><input name="copies" type="number" min="1" value="1"></div></div><button class="btn pri">شامل</button></form>{% endif %}
+<form class="card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="issue"><h3>کتاب جاری کریں</h3>
+  <div class="form-grid"><div class="field"><label>کتاب</label><select name="book_id" required>{% for b in books %}<option value="{{ b.id }}" {{ 'disabled' if avail[b.id] < 1 }}>{{ b.title }} ({{ avail[b.id] }})</option>{% endfor %}</select></div>
+  <div class="field"><label>طالب علم</label><select name="student_id" required>{% for s in studs %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>کتنے دن کے لیے</label><input name="days" type="number" min="1" value="14"></div></div><button class="btn pri">جاری کریں</button></form>
+</div>
+<div class="card" style="margin-top:16px"><h3>جاری شدہ کتابیں</h3><div class="tbl-wrap"><table><tr><th>کتاب</th><th>طالب علم</th><th>جاری</th><th>واپسی کی تاریخ</th><th></th></tr>
+  {% for i in issues %}<tr><td>{{ i.book.title }}</td><td>{{ i.student.name }}</td><td class="num small">{{ i.issued|dmy }}</td><td class="num small">{{ i.due|dmy }} {% if i.due < today %}<span class="badge b-err">تاخیر</span>{% endif %}</td>
+    <td><form method="post" action="{{ url_for('library_return', iid=i.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm">واپس لی</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="center mut">کوئی کتاب جاری نہیں</td></tr>{% endfor %}</table></div></div>
+<div class="card" style="margin-top:16px"><h3>تمام کتابیں</h3><div class="tbl-wrap"><table><tr><th>نام</th><th>مصنف</th><th>شیلف</th><th>دستیاب / کل</th><th></th></tr>
+  {% for b in books %}<tr><td><b>{{ b.title }}</b></td><td>{{ b.author }}</td><td>{{ b.shelf }}</td><td class="num">{{ avail[b.id] }} / {{ b.copies }}</td>
+    <td>{% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('book_delete', bid=b.id) }}" data-confirm="کتاب حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="center mut">کوئی کتاب نہیں</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

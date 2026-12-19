@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}اعلانات{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>اعلانات</h1></div>
+{% if g.user.role in MANAGE %}
+<form class="card" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid"><div class="field"><label>عنوان</label><input name="title" required></div>
+  <div class="field"><label>کس کے لیے</label><select name="audience"><option value="all">سب</option><option value="parents">والدین</option><option value="staff">اساتذہ / اسٹاف</option></select></div>
+  <div class="field full"><label>تفصیل</label><textarea name="body" rows="3"></textarea></div></div>
+  <label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" name="pinned" value="1"> اوپر چپکا دیں (Pin)</label>
+  <button class="btn pri">شائع کریں</button></form>{% endif %}
+{% for n in items %}
+<div class="notice {{ 'pin' if n.pinned }}" style="margin-top:10px"><div class="row between"><b>{% if n.pinned %}📌 {% endif %}{{ n.title }}</b>
+  <span class="small mut">{{ n.created|dmy }} • {{ {'all':'سب','parents':'والدین','staff':'اسٹاف'}[n.audience] }}</span></div>
+  <div style="white-space:pre-wrap">{{ n.body }}</div>
+  {% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('notice_delete', nid=n.id) }}" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">حذف</button></form>{% endif %}</div>
+{% else %}<div class="card center mut" style="margin-top:10px">کوئی اعلان نہیں</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}فیس یاد دہانی{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>فیس کی یاد دہانی</h1>
+  <form method="post" data-confirm="تمام بقایا والوں کو یاد دہانی بھیجیں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn pri"><svg class="i"><use href="#i-bell"/></svg>ابھی سب کو بھیجیں</button></form></div>
+<div class="card" style="margin-bottom:12px"><div class="small">خودکار: ہر مہینے کی تاریخ <b class="num">{{ days or '—' }}</b> کو صبح 9 بجے کے بعد (سیٹنگز میں بدلیں)۔
+  {% if last %}آخری خودکار بھیجنا: <span class="num">{{ last.day|dmy }}</span> ({{ last.sent }} خاندان){% endif %}
+  <br>ذریعہ: والدین کا ان باکس {% if wa_on %}+ <b>WhatsApp (API فعال)</b>{% else %}— WhatsApp API لگی نہیں؛ نیچے والے بٹن سے خود لنک کھول کر بھیج سکتے ہیں۔{% endif %}</div></div>
+<div class="card"><div class="tbl-wrap"><table><tr><th>رول</th><th>طالب علم</th><th>بقایا</th><th>فون</th><th></th></tr>
+  {% for s, due in rows %}<tr><td class="num small">{{ s.roll_no }}</td><td><a href="{{ url_for('student_profile', sid=s.id) }}">{{ s.name }}</a></td><td class="num"><b>{{ due|money }}</b></td><td class="num small">{{ s.phone or '—' }}</td>
+    <td>{% if s.phone %}<a class="btn sm" target="_blank" href="{{ wa_link(s.phone, 'السلام علیکم! ' ~ s.name ~ ' کی فیس کے ' ~ due ~ ' روپے بقایا ہیں۔ براہِ کرم ادائیگی فرما دیں۔ جزاک اللہ — ' ~ S.madrasa_name) }}">واٹس ایپ</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="center mut">الحمدللہ کوئی بقایا نہیں</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

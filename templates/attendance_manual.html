@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}دستی حاضری{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>دستی حاضری</h1><a class="btn" href="{{ url_for('attendance_scan') }}"><svg class="i"><use href="#i-qr"/></svg>QR اسکین پر جائیں</a></div>
+<form class="card filters" method="get">
+  <div><label>تاریخ</label><input type="date" name="date" value="{{ d.isoformat() }}" {{ 'max=' ~ today.isoformat() if g.user.role=='teacher' }}></div>
+  <div><label>وقت</label><select name="session">{% for k, v in SESSIONS.items() %}<option value="{{ k }}" {{ 'selected' if sess==k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>کیٹیگری</label><select name="category">{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if cid==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri">دکھائیں</button></div>
+</form>
+
+{% if not cats %}
+<div class="card center mut">آپ کو ابھی کوئی کیٹیگری الاٹ نہیں ہوئی۔ ایڈمن سے رابطہ کریں۔</div>
+{% else %}
+<form method="post" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ d.isoformat() }}"><input type="hidden" name="session" value="{{ sess }}"><input type="hidden" name="category" value="{{ cid }}">
+  <div class="row between noprint" style="margin-bottom:8px">
+    <b>{{ d|wd }} {{ d|dmy }} — {{ SESSIONS[sess] }}</b>
+    <div class="row"><button type="button" class="btn sm" data-markall="present">سب حاضر</button><button type="button" class="btn sm" data-markall="absent">سب غیر حاضر</button>
+      <input data-live-search=".att-row" onkeydown="if(event.key==='Enter')return false" placeholder="نام تلاش کریں" style="width:160px;min-height:34px;padding:0 10px"></div>
+  </div>
+  {% for s in rows %}
+  {% set cur = existing[s.id].status if s.id in existing else 'present' %}
+  <div class="att-row">
+    {% if s.photo %}<img class="avatar" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<span class="avatar">{{ s.name[:1] }}</span>{% endif %}
+    <div><b>{{ s.name }}</b> <span class="num small mut">{{ s.roll_no }}</span>
+      {% if s.id in existing %}<span class="badge b-{{ existing[s.id].status }}" style="font-size:.7rem">{{ 'QR' if existing[s.id].method=='qr' else 'دستی' }} {{ existing[s.id].marked_at|tm }}</span>{% endif %}</div>
+    <div class="seg">
+      {% for k, v in STATUS.items() %}
+      <label><input type="radio" name="st_{{ s.id }}" value="{{ k }}" {{ 'checked' if cur==k }}><span class="s-{{ k }}">{{ v }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}<div class="center mut" style="padding:20px">اس کیٹیگری میں کوئی فعال طالب علم نہیں</div>{% endfor %}
+  {% if rows %}
+  <div class="sticky-save noprint"><span class="small mut" id="attCount"></span><button class="btn pri">حاضری محفوظ کریں</button></div>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

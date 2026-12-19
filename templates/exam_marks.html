@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}نمبر درج کریں{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>{{ ex.name }} — نمبر درج کریں</h1><div class="mut small">ہر مضمون کے کل نمبر: <span class="num">{{ ex.total_marks }}</span> • خالی خانہ = درج نہیں</div></div>
+  <a class="btn" href="{{ url_for('exam_result', eid=ex.id) }}">رزلٹ</a></div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="tbl-wrap"><table>
+    <tr><th>رول</th><th>نام</th>{% for sub in subs %}<th>{{ sub }}</th>{% endfor %}</tr>
+    {% for s in studs %}
+    <tr><td class="num small">{{ s.roll_no }}</td><td><b>{{ s.name }}</b></td>
+      {% for sub in subs %}{% set v = table.get((s.id, sub)) %}
+      <td><input class="markin num" type="number" step="0.5" min="0" max="{{ ex.total_marks }}" name="m_{{ s.id }}_{{ loop.index0 }}" value="{{ ('%g' % v) if v is not none else '' }}"></td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="{{ subs|length + 2 }}" class="center mut">کوئی طالب علم نہیں</td></tr>{% endfor %}
+  </table></div>
+  {% if studs %}<div class="sticky-save"><span></span><button class="btn pri">محفوظ کریں</button></div>{% endif %}
+</form>
+{% endblock %}

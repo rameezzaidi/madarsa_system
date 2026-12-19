@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}میرے بچے{% endblock %}
+{% macro notice_box() %}{% set ns = latest_notices(3) %}{% if ns %}<div style="margin-bottom:14px">{% for n in ns %}<div class="notice {{ 'pin' if n.pinned }}"><b>{% if n.pinned %}📌 {% endif %}{{ n.title }}</b> <span class="small mut">{{ n.created|dmy }}</span>{% if n.body %}<div class="small" style="white-space:pre-wrap">{{ n.body[:200] }}</div>{% endif %}</div>{% endfor %}<a class="small" href="{{ url_for('notices') }}">تمام اعلانات ←</a></div>{% endif %}{% endmacro %}
+{% block body %}
+<div class="pagehead"><div><h1>السلام علیکم، {{ g.user.name }}</h1><div class="mut small">والدین پورٹل — {{ today|wd }}، {{ today|dmy }}</div></div></div>
+{{ notice_box() }}
+{% for i in info %}
+{% set s = i.s %}
+<div class="card glow" style="margin-bottom:16px">
+  <div class="row" style="gap:16px;align-items:flex-start">
+    {% if s.photo %}<img class="avatar lg" src="{{ url_for('uploads', fn=s.photo) }}" alt="">{% else %}<div class="avatar lg">{{ s.name[:1] }}</div>{% endif %}
+    <div class="grow">
+      <h2 style="margin:0">{{ s.name }}</h2>
+      <div class="mut">{{ s.category.name if s.category else '' }} • رول <span class="num">{{ s.roll_no }}</span></div>
+      <div class="row" style="margin-top:6px">
+        {% for key, label in SESSIONS.items() %}
+          <span class="badge {{ 'b-' ~ i.today[key] if key in i.today else '' }}">آج {{ label }}: {{ STATUS[i.today[key]] if key in i.today else 'ابھی نشان زد نہیں' }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <img src="{{ qr_uri(s.qr_token, 5) }}" alt="QR" style="width:110px;height:110px;border-radius:10px;background:#fff;padding:4px">
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card stat"><span class="lbl">30 دن کی حاضری</span><span class="val">{{ i.pct }}%</span><div class="progress"><b style="width:{{ i.pct }}%"></b></div></div>
+    <div class="card stat {{ 'red' if i.due else '' }}"><span class="lbl">بقایا فیس</span><span class="val">{{ i.due|money }}</span><span class="sub">{{ 'مدرسہ آفس میں جمع کروائیں' if i.due else 'الحمدللہ کوئی بقایا نہیں' }}</span></div>
+    <div class="card row" style="align-content:center"><a class="btn pri" href="{{ url_for('student_profile', sid=s.id) }}">حاضری اور فیس تفصیل</a><a class="btn" href="{{ url_for('student_card', sid=s.id) }}">QR کارڈ</a></div>
+  </div>
+</div>
+{% else %}
+<div class="card center mut">ابھی آپ کے اکاؤنٹ سے کوئی بچہ منسلک نہیں۔ مدرسہ آفس سے رابطہ کریں۔</div>
+{% endfor %}
+{% endblock %}

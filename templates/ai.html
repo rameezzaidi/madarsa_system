@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}AI معاون{% endblock %}
+{% block body %}
+<div class="pagehead"><h1><svg class="i"><use href="#i-spark"/></svg> AI معاون</h1></div>
+{% if not ai_ready() %}<div class="card alertbox">AI ابھی فعال نہیں۔ سپر ایڈمن سیٹنگز میں مفت Gemini یا Groq کی key ڈالے۔</div>{% endif %}
+<form class="card" method="post" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>اپنا سوال لکھیں</label><textarea name="q" rows="3" maxlength="500" required>{{ q }}</textarea>
+  <div class="row" style="margin:8px 0">{% for p in presets %}<button type="button" class="btn sm" onclick="this.form.q.value=this.textContent.trim()">{{ p }}</button>{% endfor %}</div>
+  <button class="btn pri" {{ 'disabled' if not ai_ready() }}>پوچھیں</button>
+  <div class="small mut" style="margin-top:6px">جواب صرف آپ کے دائرہ اختیار کے ڈیٹا سے بنتا ہے۔ اہم فیصلے سے پہلے خود تصدیق کریں۔</div></form>
+{% if answer %}<div class="card" style="margin-top:12px"><h3>جواب</h3><div class="ai-out">{{ answer }}</div></div>{% endif %}
+{% endblock %}

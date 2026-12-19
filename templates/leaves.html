@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}رخصت کی درخواستیں{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>رخصت کی درخواستیں</h1></div>
+{% if g.user.role == 'parent' %}
+<form class="card filters" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div><label>بچہ</label><select name="student_id" required>{% for k in kids %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}</select></div>
+  <div><label>از تاریخ</label><input type="date" name="from_date" required value="{{ today.isoformat() }}"></div>
+  <div><label>تا تاریخ</label><input type="date" name="to_date" value="{{ today.isoformat() }}"></div>
+  <div style="flex:2"><label>وجہ</label><input name="reason" placeholder="مثلاً: بیماری / شادی"></div>
+  <div style="flex:0"><button class="btn pri">درخواست بھیجیں</button></div>
+</form>
+{% endif %}
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>بچہ</th><th>تاریخیں</th><th>وجہ</th><th>حیثیت</th>{% if g.user.role != 'parent' %}<th></th>{% endif %}</tr>
+  {% for l in items %}
+  <tr><td><b>{{ l.student.name }}</b></td><td class="num small">{{ l.from_date|dmy }} — {{ l.to_date|dmy }}</td><td style="white-space:normal">{{ l.reason or '—' }}</td>
+    <td><span class="badge {{ {'pending':'b-leave','approved':'b-ok','rejected':'b-err'}[l.status] }}">{{ {'pending':'زیر غور','approved':'منظور','rejected':'مسترد'}[l.status] }}</span></td>
+    {% if g.user.role != 'parent' %}<td>{% if l.status == 'pending' %}<div class="row" style="flex-wrap:nowrap">
+      <form method="post" action="{{ url_for('leave_decide', lid=l.id, action='approve') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm pri">منظور</button></form>
+      <form method="post" action="{{ url_for('leave_decide', lid=l.id, action='reject') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">مسترد</button></form></div>{% endif %}</td>{% endif %}</tr>
+  {% else %}<tr><td colspan="5" class="center mut">کوئی درخواست نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

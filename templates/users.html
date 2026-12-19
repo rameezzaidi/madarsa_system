@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}صارفین{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <h1>صارفین</h1>
+  <a class="btn pri" href="{{ url_for('user_new') }}"><svg class="i"><use href="#i-plus"/></svg>نیا صارف</a>
+</div>
+<form class="card filters" method="get">
+  <div style="flex:2"><label>تلاش</label><input name="q" value="{{ text }}"></div>
+  <div><label>رول</label><select name="role"><option value="">سب</option>
+    {% for k, v in ROLE_LABELS.items() %}{% if g.user.role=='superadmin' or k in ('teacher','parent') %}<option value="{{ k }}" {{ 'selected' if role==k }}>{{ v }}</option>{% endif %}{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri">تلاش</button></div>
+</form>
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>نام</th><th>یوزر نیم</th><th>رول</th><th>فون</th><th>بچے / کلاسز</th><th>حیثیت</th><th></th></tr>
+  {% for u in items %}
+  <tr><td><b>{{ u.name }}</b></td><td class="num small">{{ u.username }}</td><td><span class="badge b-late">{{ u.role_label }}</span></td>
+    <td class="num small">{{ u.phone or '—' }}</td>
+    <td class="small">{% if u.role=='parent' %}{{ u.children|map(attribute='name')|join('، ') or '—' }}{% elif u.role=='teacher' %}{{ u.categories|map(attribute='name')|join('، ') or '—' }}{% else %}—{% endif %}</td>
+    <td><span class="badge {{ 'b-ok' if u.active else 'b-err' }}">{{ 'فعال' if u.active else 'بند' }}</span></td>
+    <td><a class="btn sm" href="{{ url_for('user_edit', uid=u.id) }}">ترمیم</a></td></tr>
+  {% else %}<tr><td colspan="7" class="center mut">کوئی صارف نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

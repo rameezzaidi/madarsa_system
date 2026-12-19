@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}فیس مینجمنٹ{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>فیس مینجمنٹ</h1>
+  <a class="btn gold" href="{{ url_for('fee_new') }}"><svg class="i"><use href="#i-plus"/></svg>الگ فیس واؤچر</a></div>
+
+<form class="card filters" method="post" action="{{ url_for('fees_generate') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div style="flex:0 0 100%"><h3 style="margin:0">ماہانہ فیس خودکار بنائیں</h3><div class="small mut">ہر فعال طالب علم کی مقرر ماہانہ فیس کا واؤچر بنے گا؛ پہلے سے بنا ہوا دوبارہ نہیں بنے گا۔</div></div>
+  <div><label>مہینہ</label><select name="period">{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==today.strftime('%Y-%m') }}>{{ period_label(p) }}</option>{% endfor %}</select></div>
+  <div><label>مد</label><input name="title" value="ماہانہ فیس"></div>
+  <div><label>کیٹیگری</label><select name="category"><option value="">سب</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0"><button class="btn pri" data-x>فیس بنائیں</button></div>
+</form>
+
+<form class="card filters" method="get">
+  <div><label>مہینہ</label><select name="period"><option value="all" {{ 'selected' if period=='all' }}>تمام</option>
+    {% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ period_label(p) }}</option>{% endfor %}</select></div>
+  <div><label>کیٹیگری</label><select name="category"><option value="">سب</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if cid==c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>حیثیت</label><select name="status"><option value="">سب</option>
+    <option value="due" {{ 'selected' if status=='due' }}>بقایا (جزوی + غیر ادا)</option>
+    <option value="unpaid" {{ 'selected' if status=='unpaid' }}>غیر ادا</option><option value="partial" {{ 'selected' if status=='partial' }}>جزوی ادا</option><option value="paid" {{ 'selected' if status=='paid' }}>ادا شدہ</option></select></div>
+  <div style="flex:1.4"><label>تلاش</label><input name="q" value="{{ text }}" placeholder="نام / رول"></div>
+  <div style="flex:0"><button class="btn pri">فلٹر</button></div>
+</form>
+
+<div class="grid g3" style="margin-bottom:16px">
+  <div class="card stat"><span class="lbl">کل واجب</span><span class="val">{{ tot.net|money }}</span></div>
+  <div class="card stat blue"><span class="lbl">وصول</span><span class="val">{{ tot.paid|money }}</span></div>
+  <div class="card stat red"><span class="lbl">بقایا</span><span class="val">{{ tot.balance|money }}</span></div>
+</div>
+
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>رول</th><th>طالب علم</th><th>مد</th><th>مہینہ</th><th>رقم</th><th>رعایت</th><th>ادا</th><th>بقایا</th><th>حیثیت</th><th></th></tr>
+  {% for f in items %}
+  <tr><td class="num small">{{ f.student.roll_no }}</td><td><a href="{{ url_for('student_profile', sid=f.student.id) }}">{{ f.student.name }}</a></td>
+    <td>{{ f.title }}</td><td>{{ period_label(f.period) }}</td><td class="num">{{ f.amount|money }}</td><td class="num">{{ f.discount|money }}</td>
+    <td class="num">{{ f.paid|money }}</td><td class="num">{{ f.balance|money }}</td>
+    <td><span class="badge b-{{ f.status }}">{{ {'paid':'ادا','partial':'جزوی','unpaid':'بقایا'}[f.status] }}</span></td>
+    <td><a class="btn sm {{ 'pri' if f.balance }}" href="{{ url_for('fee_detail', fid=f.id) }}">{{ 'وصول کریں' if f.balance else 'کھولیں' }}</a>
+      {% if f.balance and f.student.phone %}<a class="btn sm" target="_blank" href="{{ wa_link(f.student.phone, 'السلام علیکم! ' ~ f.student.name ~ ' کی ' ~ period_label(f.period) ~ ' کی فیس میں سے ' ~ f.balance ~ ' روپے بقایا ہیں۔ براہِ کرم ادائیگی فرما دیں۔ جزاک اللہ — ' ~ S.madrasa_name) }}">واٹس ایپ</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="10" class="center mut">کوئی فیس ریکارڈ نہیں — اوپر سے «فیس بنائیں» دبائیں</td></tr>{% endfor %}
+</table></div>
+{% if more %}<p class="small mut center">پہلے 400 ریکارڈ دکھائے گئے — فلٹر استعمال کریں</p>{% endif %}</div>
+{% endblock %}

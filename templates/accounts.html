@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}اخراجات اور چندہ{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>اخراجات، چندہ اور حساب</h1>
+  <div class="row"><form method="get"><select name="period" onchange="this.form.submit()">{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ period_label(p) }}</option>{% endfor %}</select></form>
+  <a class="btn" href="{{ url_for('export_csv', kind='accounts', period=period) }}"><svg class="i"><use href="#i-download"/></svg>Excel</a></div></div>
+<div class="g3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px">
+  <div class="card center"><div class="mut small">فیس وصول</div><b class="num" style="font-size:1.4rem">{{ tot.fees|money }}</b></div>
+  <div class="card center"><div class="mut small">چندہ / زکوٰۃ</div><b class="num" style="font-size:1.4rem">{{ tot.dons|money }}</b><div class="small mut">زکوٰۃ: <span class="num">{{ zakat|money }}</span></div></div>
+  <div class="card center"><div class="mut small">اخراجات</div><b class="num" style="font-size:1.4rem">{{ tot.exps|money }}</b></div>
+  <div class="card center"><div class="mut small">ادا شدہ تنخواہیں</div><b class="num" style="font-size:1.4rem">{{ tot.sal|money }}</b></div>
+  <div class="card center"><div class="mut small">بچت / (خسارہ)</div><b class="num" style="font-size:1.4rem;color:{{ 'var(--pri)' if tot.net >= 0 else 'var(--danger)' }}">{{ tot.net|money }}</b></div>
+</div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>خرچ درج کریں</h3>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="expense">
+    <div class="field"><label>زمرہ</label><select name="category">{% for c in EXPENSE_CATS %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label>تفصیل</label><input name="title" required></div>
+    <div class="form-grid"><div class="field"><label>رقم</label><input name="amount" type="number" min="1" required></div><div class="field"><label>تاریخ</label><input type="date" name="date" value="{{ today.isoformat() }}"></div></div>
+    <button class="btn pri">محفوظ</button></form>
+  <div class="tbl-wrap" style="margin-top:12px"><table><tr><th>تاریخ</th><th>زمرہ</th><th>تفصیل</th><th>رقم</th><th></th></tr>
+    {% for e in exps %}<tr><td class="small">{{ e.date|dmy }}</td><td class="small">{{ e.category }}</td><td>{{ e.title }}</td><td class="num">{{ e.amount|money }}</td>
+      <td><form method="post" action="{{ url_for('account_delete', kind='expense', rid=e.id) }}" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="center mut">کوئی خرچ نہیں</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h3>چندہ / زکوٰۃ / صدقات</h3>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="donation">
+    <div class="form-grid"><div class="field"><label>دینے والا</label><input name="donor" required></div><div class="field"><label>فون</label><input name="phone" dir="ltr" style="text-align:right"></div>
+    <div class="field"><label>قسم</label><select name="dkind">{% for k, v in DONATION_KINDS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label>رقم</label><input name="amount" type="number" min="1" required></div></div>
+    <div class="field"><label>نوٹ</label><input name="note"></div><input type="hidden" name="date" value="{{ today.isoformat() }}">
+    <button class="btn pri">محفوظ اور رسید</button></form>
+  <div class="tbl-wrap" style="margin-top:12px"><table><tr><th>تاریخ</th><th>نام</th><th>قسم</th><th>رقم</th><th></th></tr>
+    {% for d in dons %}<tr><td class="small">{{ d.date|dmy }}</td><td>{{ d.donor }}</td><td class="small">{{ DONATION_KINDS.get(d.kind) }}</td><td class="num">{{ d.amount|money }}</td>
+      <td><div class="row" style="flex-wrap:nowrap"><a class="btn sm" href="{{ url_for('donation_receipt', did=d.id) }}">رسید</a><form method="post" action="{{ url_for('account_delete', kind='donation', rid=d.id) }}" data-confirm="حذف کریں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">×</button></form></div></td></tr>
+    {% else %}<tr><td colspan="5" class="center mut">کوئی چندہ نہیں</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

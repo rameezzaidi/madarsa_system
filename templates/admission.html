@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}آن لائن داخلہ — {{ S.madrasa_name }}{% endblock %}
+{% block public %}
+<div class="login-body" style="align-items:flex-start;padding:20px">
+  <div class="card" style="max-width:640px;margin:auto;width:100%">
+    <div class="center"><img src="/static/icons/icon-192.png" width="56" alt=""><h2 style="margin:4px 0">{{ S.madrasa_name }}</h2><div class="mut small">آن لائن داخلہ فارم</div></div>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+    {% if closed %}<p class="center">فی الحال داخلے بند ہیں۔ مدرسہ آفس سے رابطہ کریں{% if S.phone %}: <span class="num">{{ S.phone }}</span>{% endif %}۔</p>
+    {% elif done %}<p class="center"><b>جزاک اللہ!</b> آپ کا فارم موصول ہو گیا ہے۔ مدرسہ آفس جلد آپ سے رابطہ کرے گا۔</p>
+    {% else %}
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="form-grid">
+        <div class="field"><label>طالب علم کا نام *</label><input name="name" required></div>
+        <div class="field"><label>ولدیت</label><input name="father_name"></div>
+        <div class="field"><label>رابطہ / واٹس ایپ نمبر *</label><input name="phone" required dir="ltr" style="text-align:right" placeholder="03xx-xxxxxxx"></div>
+        <div class="field"><label>تاریخ پیدائش</label><input name="dob" type="date"></div>
+        <div class="field"><label>کس شعبے/کلاس میں داخلہ</label><select name="wanted"><option value="">—</option>{% for c in cats %}<option>{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="field"><label>تصویر (اختیاری)</label><input type="file" name="photo" accept="image/*"></div>
+        <div class="field full"><label>پتہ</label><input name="address"></div>
+        <div class="field full"><label>مزید معلومات</label><textarea name="notes" rows="2"></textarea></div>
+      </div>
+      <button class="btn pri block">فارم بھیجیں</button>
+    </form>{% endif %}
+    <p class="center small" style="margin-top:12px"><a href="/login">← لاگ ان</a></p>
+  </div>
+</div>
+{% endblock %}

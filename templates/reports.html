@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}رپورٹس{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>رپورٹس اور ایکسپورٹ</h1></div>
+<div class="small mut" style="margin-bottom:10px">فائلیں CSV ہیں جو Excel میں سیدھی کھلتی ہیں (اردو درست)۔</div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>طلبہ کی فہرست</h3><a class="btn pri" href="{{ url_for('export_csv', kind='students') }}"><svg class="i"><use href="#i-download"/></svg>ڈاؤن لوڈ</a></div>
+<form class="card" method="get" action="{{ url_for('export_csv', kind='fees') }}"><h3>فیس رپورٹ</h3>
+  <select name="period"><option value="all">تمام</option>{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ period_label(p) }}</option>{% endfor %}</select><br><br><button class="btn pri">ڈاؤن لوڈ</button></form>
+<form class="card" method="get" action="{{ url_for('export_csv', kind='attendance') }}"><h3>حاضری رپورٹ</h3>
+  <div class="row"><input type="date" name="from" value="{{ d1.isoformat() }}"><input type="date" name="to" value="{{ d2.isoformat() }}"></div><br><button class="btn pri">ڈاؤن لوڈ</button></form>
+<form class="card" method="get" action="{{ url_for('export_csv', kind='accounts') }}"><h3>اخراجات اور چندہ</h3>
+  <select name="period">{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ period_label(p) }}</option>{% endfor %}</select><br><br><button class="btn pri">ڈاؤن لوڈ</button></form>
+<form class="card" method="get" action="{{ url_for('export_csv', kind='payroll') }}"><h3>تنخواہ</h3>
+  <select name="period">{% for p in periods %}<option value="{{ p }}" {{ 'selected' if p==period }}>{{ period_label(p) }}</option>{% endfor %}</select><br><br><button class="btn pri">ڈاؤن لوڈ</button></form>
+<div class="card"><h3>پرنٹ رپورٹس</h3><div class="col" style="display:flex;flex-direction:column;gap:8px"><a class="btn" href="{{ url_for('attendance_report') }}">حاضری رپورٹ (پرنٹ)</a><a class="btn" href="{{ url_for('fees') }}">فیس فہرست (پرنٹ)</a><a class="btn" href="{{ url_for('exams') }}">امتحانی رزلٹ (پرنٹ)</a></div></div>
+</div>
+{% endblock %}

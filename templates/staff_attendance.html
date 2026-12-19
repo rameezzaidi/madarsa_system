@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}اسٹاف حاضری{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>اسٹاف حاضری</h1><a class="btn" href="{{ url_for('attendance_scan') }}"><svg class="i"><use href="#i-qr"/></svg>QR اسکین (اسٹاف کارڈ بھی چلے گا)</a></div>
+<form class="card filters" method="get"><div><label>تاریخ</label><input type="date" name="date" value="{{ d.isoformat() }}"></div><div style="flex:0"><button class="btn pri">دکھائیں</button></div></form>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="date" value="{{ d.isoformat() }}">
+  {% for e in emps %}{% set r = ex.get(e.id) %}
+  <div class="att-row"><b style="min-width:150px">{{ e.name }}</b><span class="small mut" style="min-width:90px">{{ e.designation }}</span>
+    <div class="row">{% for k, v in STAFF_ST.items() %}<label style="display:flex;gap:4px;align-items:center"><input type="radio" name="st_{{ e.id }}" value="{{ k }}" {{ 'checked' if r and r.status==k }}> {{ v }}</label>{% endfor %}</div>
+    {% if r %}<span class="small mut">{{ 'QR' if r.method=='qr' else 'دستی' }} {{ r.marked_at|tm }}</span>{% endif %}</div>
+  {% else %}<div class="center mut" style="padding:20px">پہلے اسٹاف شامل کریں</div>{% endfor %}
+  {% if emps %}<div class="sticky-save"><span></span><button class="btn pri">محفوظ کریں</button></div>{% endif %}
+</form>
+{% endblock %}

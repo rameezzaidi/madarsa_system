@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}امتحانات{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>امتحانات اور رزلٹ</h1></div>
+{% if g.user.role in MANAGE %}
+<form class="card filters" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div style="flex:0 0 100%"><h3 style="margin:0">نیا امتحان</h3></div>
+  <div><label>نام (مثلاً: ماہانہ امتحان دسمبر)</label><input name="name" required></div>
+  <div><label>کیٹیگری (خالی = سب)</label><select name="category_id"><option value="">سب</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+  <div><label>تاریخ</label><input type="date" name="date" value="{{ today.isoformat() }}"></div>
+  <div style="flex:2"><label>مضامین (کاما سے الگ کریں)</label><input name="subjects" required value="قرآن,تجوید,اردو,ریاضی,دینیات"></div>
+  <div><label>ہر مضمون کے کل نمبر</label><input name="total_marks" type="number" min="1" value="100"></div>
+  <div style="flex:0"><button class="btn pri">بنائیں</button></div>
+</form>
+{% endif %}
+<div class="card"><div class="tbl-wrap"><table>
+  <tr><th>امتحان</th><th>کیٹیگری</th><th>تاریخ</th><th>مضامین</th><th>کل نمبر / مضمون</th><th></th></tr>
+  {% for e in items %}
+  <tr><td><b>{{ e.name }}</b></td><td>{{ e.category.name if e.category else 'سب' }}</td><td class="num small">{{ e.date|dmy }}</td>
+    <td class="small">{{ e.subj_list|join('، ') }}</td><td class="num">{{ e.total_marks }}</td>
+    <td><div class="row" style="flex-wrap:nowrap"><a class="btn sm pri" href="{{ url_for('exam_marks', eid=e.id) }}">نمبر درج کریں</a><a class="btn sm" href="{{ url_for('exam_result', eid=e.id) }}">رزلٹ</a>
+      {% if g.user.role in MANAGE %}<form method="post" action="{{ url_for('exam_delete', eid=e.id) }}" data-confirm="امتحان اور اس کے سب نمبر حذف ہوں گے۔ جاری رکھیں؟"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">حذف</button></form>{% endif %}</div></td></tr>
+  {% else %}<tr><td colspan="6" class="center mut">ابھی کوئی امتحان نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

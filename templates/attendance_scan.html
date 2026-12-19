@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}QR اسکین حاضری{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>QR اسکین حاضری</h1>
+  <div class="row"><label style="margin:0">وقت:</label>
+    <select id="session" style="width:auto">{% for k, v in SESSIONS.items() %}<option value="{{ k }}" {{ 'selected' if current_session==k }}>{{ v }}</option>{% endfor %}</select></div>
+</div>
+<div class="scanwrap">
+  <div class="card">
+    <div class="viewport">
+      <video id="video" playsinline muted></video>
+      <div class="frame"></div><div class="laser"></div>
+      <div class="msg" id="camMsg">کیمرہ شروع ہو رہا ہے…</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri sm" id="startCam"><svg class="i"><use href="#i-camera"/></svg>کیمرہ چلائیں</button>
+      <button class="btn sm" id="stopCam">بند کریں</button>
+      <button class="btn sm" id="flipCam">کیمرہ بدلیں</button>
+    </div>
+    <form id="manualForm" class="row" style="margin-top:14px;flex-wrap:nowrap">
+      <input id="manualToken" placeholder="QR کوڈ دستی لکھیں / USB اسکینر سے اسکین کریں" dir="ltr" autocomplete="off" style="text-align:right">
+      <button class="btn">جمع</button>
+    </form>
+    <p class="small mut" style="margin:6px 0 0">نوٹ: موبائل کیمرہ صرف HTTPS (یا localhost) پر چلتا ہے۔ USB / بلوٹوتھ بارکوڈ اسکینر بھی اسی خانے میں کام کرتا ہے۔</p>
+  </div>
+  <div>
+    <div class="card result" id="result"><div class="mut">کارڈ کیمرے کے سامنے لائیں…</div></div>
+    <div class="card" style="margin-top:16px"><h3>آج کے QR سے لگی حاضریاں</h3>
+      <div id="recent">
+        {% for a in recent %}<div class="att-row"><b>{{ a.student.name }}</b><span class="mut small">{{ a.student.category.name if a.student.category else '' }}</span><span class="small mut">{{ SESSIONS[a.session] }}</span><span class="num small" style="margin-right:auto">{{ a.marked_at|tm }}</span></div>{% endfor %}
+      </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+{% endblock %}

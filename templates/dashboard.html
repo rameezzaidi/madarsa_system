@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}ڈیش بورڈ{% endblock %}
+{% macro notice_box() %}{% set ns = latest_notices(3) %}{% if ns %}<div style="margin-bottom:14px">{% for n in ns %}<div class="notice {{ 'pin' if n.pinned }}"><b>{% if n.pinned %}📌 {% endif %}{{ n.title }}</b> <span class="small mut">{{ n.created|dmy }}</span>{% if n.body %}<div class="small" style="white-space:pre-wrap">{{ n.body[:200] }}</div>{% endif %}</div>{% endfor %}<a class="small" href="{{ url_for('notices') }}">تمام اعلانات ←</a></div>{% endif %}{% endmacro %}
+{% block body %}
+<div class="pagehead">
+  <div><h1>السلام علیکم، {{ g.user.name }}</h1><div class="mut small">{{ today|wd }}، {{ today|dmy }} • {{ g.user.role_label }}</div></div>
+  <div class="row noprint">
+    <a class="btn pri" href="{{ url_for('attendance_scan') }}"><svg class="i"><use href="#i-qr"/></svg>QR اسکین</a>
+    <a class="btn" href="{{ url_for('attendance_manual') }}"><svg class="i"><use href="#i-check"/></svg>دستی حاضری</a>
+  </div>
+</div>
+
+{{ notice_box() }}
+{% set st = absent_streak() %}{% if st %}<div class="alertbox" style="margin-bottom:14px"><b>⚠ مسلسل 3 دن غیر حاضر:</b> {% for s in st %}<a href="{{ url_for('student_profile', sid=s.id) }}">{{ s.name }}</a>{{ '، ' if not loop.last }}{% endfor %}</div>{% endif %}
+{% set pc = pending_counts() %}{% if pc.proofs or pc.leaves or pc.adm %}<div class="alertbox" style="margin-bottom:14px">{% if pc.proofs %}<a href="{{ url_for('proofs') }}">{{ pc.proofs }} ادائیگی ثبوت منتظر</a> {% endif %}{% if pc.leaves %}• <a href="{{ url_for('leaves') }}">{{ pc.leaves }} رخصت درخواستیں منتظر</a>{% endif %}{% if pc.adm %}• <a href="{{ url_for('admissions') }}">{{ pc.adm }} داخلہ فارم منتظر</a>{% endif %}</div>{% endif %}
+<div class="grid g4">
+  <div class="card stat"><span class="lbl">کل طلبہ</span><span class="val">{{ total }}</span><span class="sub">{{ cat_count }} کیٹیگریز</span></div>
+  <div class="card stat blue"><span class="lbl">صبح حاضر</span><span class="val">{{ stats.morning.present }}</span><span class="sub">غیر حاضر {{ stats.morning.absent }} • نشان زد نہیں {{ stats.morning.unmarked }}</span></div>
+  <div class="card stat gold"><span class="lbl">بعد ظہر حاضر</span><span class="val">{{ stats.zuhr.present }}</span><span class="sub">غیر حاضر {{ stats.zuhr.absent }} • نشان زد نہیں {{ stats.zuhr.unmarked }}</span></div>
+  {% if g.user.role in MANAGE %}
+  <div class="card stat red"><span class="lbl">کل بقایا فیس</span><span class="val">{{ outstanding|money }}</span><span class="sub">اس ماہ وصول: {{ collected|money }}</span></div>
+  {% else %}
+  <div class="card stat red"><span class="lbl">آج غیر حاضر (دونوں وقت)</span><span class="val">{{ stats.morning.absent + stats.zuhr.absent }}</span></div>
+  {% endif %}
+</div>
+
+<div class="grid g2" style="margin-top:16px">
+  <div class="card">
+    <div class="row between"><h3>پچھلے 7 دن کی حاضری</h3>
+      <div class="legend"><span><i style="background:var(--pri)"></i>صبح</span><span><i style="background:var(--gold)"></i>ظہر</span></div></div>
+    {% set mx = [total, 1]|max %}
+    <div class="bars">
+      {% for w in week %}
+      <div class="barcol">
+        <div class="bar2">
+          <i style="height:{{ (w.morning * 100 / mx)|round|int }}%" title="صبح {{ w.morning }}"></i>
+          <i class="z" style="height:{{ (w.zuhr * 100 / mx)|round|int }}%" title="ظہر {{ w.zuhr }}"></i>
+        </div>
+        <small class="num">{{ w.date.strftime('%d/%m') }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>آج کی صورت حال</h3>
+    {% for key, label in SESSIONS.items() %}
+    {% set st = stats[key] %}
+    <div style="margin:10px 0">
+      <div class="row between"><b>{{ label }}</b><span class="mut small">{{ st.present }} / {{ total }}</span></div>
+      <div class="progress"><b style="width:{{ (st.present * 100 / ([total,1]|max))|round|int }}%"></b></div>
+      <div class="small mut">رخصت {{ st.leave }} • غیر حاضر {{ st.absent }} • نشان زد نہیں {{ st.unmarked }}</div>
+    </div>
+    {% endfor %}
+    {% if g.user.role in MANAGE %}
+    <div class="row small mut" style="margin-top:8px"><span>اساتذہ: <b class="num">{{ teachers }}</b></span><span>والدین: <b class="num">{{ parents }}</b></span></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if g.user.role in MANAGE %}
+<div class="card" style="margin-top:16px">
+  <div class="row between"><h3>حالیہ وصولیاں</h3><a class="btn sm" href="{{ url_for('fees') }}">تمام فیس</a></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>رسید</th><th>طالب علم</th><th>رقم</th><th>وقت</th></tr>
+    {% for p in recent %}
+    <tr><td><a href="{{ url_for('receipt', pid=p.id) }}" class="num small">{{ p.receipt_no }}</a></td><td>{{ p.fee.student.name }}</td>
+      <td class="num">{{ p.amount|money }}</td><td class="small mut">{{ p.paid_on|dmy }} {{ p.paid_on|tm }}</td></tr>
+    {% else %}<tr><td colspan="4" class="mut center">ابھی کوئی وصولی نہیں</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

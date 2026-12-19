@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}ادائیگی کا ثبوت{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>ادائیگی کا ثبوت بھیجیں</h1><div class="mut">{{ f.student.name }} — {{ f.title }} {{ period_label(f.period) }} • بقایا: <b class="num">{{ f.balance|money }}</b></div></div></div>
+{% if S.pay_info %}<div class="card" style="margin-bottom:16px"><h3>رقم یہاں بھیجیں</h3><div style="white-space:pre-wrap">{{ S.pay_info }}</div></div>{% endif %}
+{% if f.balance > 0 %}
+<form class="card" method="post" enctype="multipart/form-data" style="max-width:640px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label>رقم</label><input name="amount" type="number" min="1" max="{{ f.balance }}" value="{{ f.balance }}" required></div>
+    <div class="field"><label>طریقہ</label><select name="method">{% for k, v in PROOF_METHODS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label>ٹرانزیکشن ID</label><input name="txn_id" dir="ltr" style="text-align:right"></div>
+    <div class="field"><label>رسید / اسکرین شاٹ</label><input type="file" name="image" accept="image/*"></div>
+  </div>
+  <button class="btn pri">ثبوت بھیجیں</button>
+</form>{% else %}<div class="card mut">یہ فیس مکمل ادا ہو چکی ہے ✔</div>{% endif %}
+<div class="card" style="margin-top:16px"><h3>پچھلے ثبوت</h3><div class="tbl-wrap"><table>
+  <tr><th>تاریخ</th><th>رقم</th><th>طریقہ</th><th>ID</th><th>حیثیت</th></tr>
+  {% for p in proofs %}<tr><td class="small">{{ p.created|dmy }}</td><td class="num">{{ p.amount|money }}</td><td>{{ PROOF_METHODS.get(p.method) }}</td><td class="num small">{{ p.txn_id or '—' }}</td>
+    <td><span class="badge {{ {'pending':'b-leave','approved':'b-ok','rejected':'b-err'}[p.status] }}">{{ {'pending':'زیر جائزہ','approved':'منظور','rejected':'مسترد'}[p.status] }}</span> {{ p.note }}</td></tr>
+  {% else %}<tr><td colspan="5" class="center mut">کوئی ثبوت نہیں</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

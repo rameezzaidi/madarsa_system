@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}سٹور اور میٹر{% endblock %}
+{% block body %}
+<div class="pagehead"><h1>سٹور (اسٹاک) اور بجلی/گیس/پانی میٹر</h1></div>
+<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>اسٹاک</h3>
+  <form method="post" class="row" style="align-items:flex-end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="item">
+    <div style="flex:2"><label>نیا آئٹم</label><input name="name" required></div><div><label>اکائی</label><input name="unit" value="عدد" style="width:80px"></div><div><label>موجود</label><input name="qty" type="number" min="0" value="0" style="width:80px"></div><div><label>کم از کم</label><input name="min_qty" type="number" min="0" value="0" style="width:80px"></div><button class="btn pri">شامل</button></form>
+  <form method="post" class="row" style="align-items:flex-end;margin-top:10px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="move">
+    <div style="flex:2"><label>آئٹم</label><select name="item_id">{% for i in items %}<option value="{{ i.id }}">{{ i.name }}</option>{% endfor %}</select></div>
+    <div><label>قسم</label><select name="dir"><option value="in">آمد (+)</option><option value="out">خرچ (−)</option></select></div><div><label>مقدار</label><input name="amount" type="number" min="1" style="width:80px" required></div>
+    <div style="flex:2"><label>نوٹ</label><input name="note"></div><button class="btn pri">درج</button></form>
+  <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>آئٹم</th><th>موجود</th><th></th></tr>
+    {% for i in items %}<tr><td>{{ i.name }}</td><td class="num">{{ i.qty }} <span class="small mut">{{ i.unit }}</span></td><td>{% if i.qty <= i.min_qty %}<span class="badge b-err">کم</span>{% endif %}</td></tr>{% else %}<tr><td colspan="3" class="center mut">کوئی آئٹم نہیں</td></tr>{% endfor %}</table></div>
+  <div class="small mut" style="margin-top:6px">حالیہ حرکت: {% for m in moves[:6] %}<span class="num">{{ '%+d' % m.delta }}</span> {{ m.item.name }}{{ '، ' if not loop.last }}{% endfor %}</div></div>
+<div class="card"><h3>میٹر ریڈنگ</h3>
+  <form method="post" class="row" style="align-items:flex-end"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="meter">
+    <div><label>میٹر</label><select name="kind">{% for k, v in METER_KINDS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div><div><label>ریڈنگ</label><input name="reading" type="number" step="any" min="0" required style="width:110px"></div>
+    <div><label>بل (روپے)</label><input name="bill" type="number" min="0" style="width:100px"></div><div><label>تاریخ</label><input name="date" type="date" value="{{ today.isoformat() }}"></div><button class="btn pri">درج</button></form>
+  <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>تاریخ</th><th>میٹر</th><th>ریڈنگ</th><th>استعمال</th><th>بل</th></tr>
+    {% for r in readings %}<tr><td class="num small">{{ r.date|dmy }}</td><td>{{ METER_KINDS[r.kind] }}</td><td class="num">{{ '%g' % r.reading }}</td><td class="num">{{ ('%g' % usage[r.id]) if usage[r.id] is not none else '—' }}</td><td class="num">{{ r.bill|money }}</td></tr>
+    {% else %}<tr><td colspan="5" class="center mut">کوئی ریڈنگ نہیں</td></tr>{% endfor %}</table></div></div>
+</div>
+{% endblock %}

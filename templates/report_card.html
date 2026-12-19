@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}رپورٹ کارڈ — {{ s.name }}{% endblock %}
+{% block body %}
+<div class="pagehead noprint"><h1>رپورٹ کارڈ</h1>
+  <div class="row"><button class="btn pri" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>پرنٹ</button><a class="btn" href="{{ url_for('student_profile', sid=s.id) }}">پروفائل</a></div></div>
+<div class="rc">
+  <div class="center"><img src="/static/icons/icon-192.png" width="54" alt=""><h2 style="margin:0">{{ S.madrasa_name }}</h2>
+    <div class="small">{{ S.address }}</div><h3 style="margin:6px 0">{{ ex.name }} — رپورٹ کارڈ</h3></div>
+  <table style="margin:8px 0"><tr><td><b>نام:</b> {{ s.name }}</td><td><b>ولدیت:</b> {{ s.father_name or '—' }}</td>
+    <td><b>کیٹیگری:</b> {{ s.category.name if s.category else '—' }}</td><td><b>رول:</b> <span class="num">{{ s.roll_no }}</span></td></tr></table>
+  <table>
+    <tr><th>مضمون</th><th>کل نمبر</th><th>حاصل کردہ</th><th>%</th></tr>
+    {% for sub in subs %}{% set v = me.marks.get(sub) %}
+    <tr><td>{{ sub }}</td><td class="num">{{ ex.total_marks }}</td><td class="num">{{ ('%g' % v) if v is not none else '—' }}</td>
+      <td class="num">{{ ((v * 100 / ex.total_marks)|round|int) if v is not none else '—' }}</td></tr>{% endfor %}
+    <tr style="font-weight:700"><td>میزان</td><td class="num">{{ me.max }}</td><td class="num">{{ '%g' % me.total }}</td><td class="num">{{ me.pct }}</td></tr>
+  </table>
+  <div class="row between" style="margin:10px 0;justify-content:space-around;text-align:center">
+    <div><div class="small">گریڈ</div><b class="num" style="font-size:1.6rem">{{ me.grade }}</b></div>
+    <div><div class="small">پوزیشن</div><b class="num" style="font-size:1.6rem">{{ me.rank }} / {{ count }}</b></div>
+    <div><div class="small">30 دن حاضری</div><b class="num" style="font-size:1.6rem">{{ (att|string + '%') if att is not none else '—' }}</b></div>
+    <div><div class="small">مکمل پارے</div><b class="num" style="font-size:1.6rem">{{ s.para_done }}/30</b></div>
+  </div>
+  <div><b>استاد کے ریمارکس:</b>
+    <div style="min-height:50px;line-height:2.2">{{ remark or '—' }}</div></div>
+  {% if g.user.role != 'parent' %}
+  <form method="post" action="{{ url_for('exam_remark', eid=ex.id, sid=s.id) }}" class="noprint" style="margin-top:10px">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <textarea name="text" rows="3" placeholder="ریمارک لکھیں">{{ remark }}</textarea>
+    <div class="row" style="margin-top:6px"><button class="btn sm pri" name="action" value="save">محفوظ کریں</button>
+      <button class="btn sm gold" name="action" value="ai" {{ 'disabled' if not ai_ready() }}><svg class="i"><use href="#i-spark"/></svg>AI سے لکھوائیں</button>
+      {% if not ai_ready() %}<span class="small mut">AI کی key سیٹنگز میں لگائیں</span>{% endif %}</div>
+  </form>{% endif %}
+  <div class="sig"><div>کلاس ٹیچر</div><div>مہتمم</div><div>والدین / سرپرست</div></div>
+</div>
+{% endblock %}
