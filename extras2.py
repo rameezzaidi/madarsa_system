@@ -27,7 +27,11 @@ from app import (app, db, User, Category, Student, Attendance, Fee, Payment, rol
                  clear_fails, rate_key, home_for)
 
 BACKUP_DIR = os.environ.get("BACKUP_DIR") or os.path.join(INSTANCE_DIR, "backups")
-os.makedirs(BACKUP_DIR, exist_ok=True)
+try:
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+except OSError:
+    BACKUP_DIR = "/tmp/madrasa/backups"
+    os.makedirs(BACKUP_DIR, exist_ok=True)
 
 
 # =============================================================================

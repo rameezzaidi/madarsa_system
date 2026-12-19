@@ -18,7 +18,7 @@ import qrcode
 from PIL import Image
 from markupsafe import Markup
 from flask import (Flask, render_template, request, redirect, url_for, session,
-                   flash, abort, jsonify, g, make_response, send_from_directory)
+                   flash, abort, jsonify, g, make_response, send_from_directory, Response)
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import func, UniqueConstraint
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -43,9 +43,18 @@ def _load_dotenv():
 
 
 _load_dotenv()
-INSTANCE_DIR = os.environ.get("INSTANCE_DIR") or os.path.join(BASE_DIR, "instance")
+ON_VERCEL = bool(os.environ.get("VERCEL"))          # Vercel خود یہ متغیر سیٹ کرتا ہے
+if ON_VERCEL:                                        # سرورلیس: صرف /tmp لکھنے کے قابل ہے
+    os.environ.setdefault("NO_SCHEDULER", "1")
+    os.environ.setdefault("COOKIE_SECURE", "1")
+INSTANCE_DIR = os.environ.get("INSTANCE_DIR") or ("/tmp/madrasa" if ON_VERCEL else os.path.join(BASE_DIR, "instance"))
 UPLOAD_DIR = os.path.join(INSTANCE_DIR, "uploads")
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+try:
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+except OSError:
+    INSTANCE_DIR = "/tmp/madrasa"
+    UPLOAD_DIR = os.path.join(INSTANCE_DIR, "uploads")
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 try:
     TZ = ZoneInfo(os.environ.get("TZ_NAME", "Asia/Karachi"))
@@ -88,6 +97,8 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
+if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 240, "pool_size": 2, "max_overflow": 2}
 db = SQLAlchemy(app)
 
 # ----------------------------------------------------------------------------
@@ -143,6 +154,12 @@ def current_session():
 class Setting(db.Model):
     key = db.Column(db.String(60), primary_key=True)
     value = db.Column(db.Text, default="")
+
+
+class UploadFile(db.Model):
+    """تصاویر ڈیٹا بیس میں (سرورلیس/Vercel پر ڈسک مستقل نہیں ہوتی)"""
+    name = db.Column(db.String(60), primary_key=True)
+    data = db.Column(db.LargeBinary, nullable=False)
 
 
 class User(db.Model):
@@ -367,7 +384,15 @@ def save_photo(file):
         img = Image.open(file.stream).convert("RGB")
         img.thumbnail((480, 480))
         name = secrets.token_hex(8) + ".jpg"
-        img.save(os.path.join(UPLOAD_DIR, name), "JPEG", quality=85)
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=85)
+        data = buf.getvalue()
+        if not db.engine.url.drivername.startswith("sqlite"):
+            db.session.add(UploadFile(name=name, data=data))   # PostgreSQL: تصویر ڈیٹا بیس میں
+            db.session.commit()
+        else:
+            with open(os.path.join(UPLOAD_DIR, name), "wb") as fh:
+                fh.write(data)
         return name
     except Exception:
         flash("تصویر محفوظ نہیں ہو سکی", "err")
@@ -581,7 +606,12 @@ def offline():
 def uploads(fn):
     if not g.user:
         abort(403)
-    return send_from_directory(UPLOAD_DIR, fn, max_age=86400)
+    if os.path.exists(os.path.join(UPLOAD_DIR, fn)):
+        return send_from_directory(UPLOAD_DIR, fn, max_age=86400)
+    row = db.session.get(UploadFile, fn)
+    if not row:
+        abort(404)
+    return Response(row.data, mimetype="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 # ----------------------------------------------------------------------------

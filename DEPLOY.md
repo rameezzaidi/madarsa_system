@@ -31,3 +31,13 @@ docker run -d --restart=always -p 8000:8000 -v /srv/madrasa:/data --env-file .en
    - `SECRET_KEY=` (لمبی random قدر) اور `COOKIE_SECURE=1`
 3. `.env` کبھی GitHub پر اپ لوڈ نہ کریں (`.gitignore` میں شامل ہے)۔
 4. بیک اپ: PostgreSQL میں ایپ `pg_dump` سے بیک اپ بناتی ہے (اگر سرور پر موجود ہو)؛ ورنہ Neon کنسول کا Restore/Branch استعمال کریں۔
+
+## Vercel پر چلانا (کوئی کمانڈ نہیں)
+1. vercel.com ← Add New ← Project ← GitHub ریپو `madarsa_system` منتخب کریں (Framework: Other، سب ڈیفالٹ)۔
+2. Settings ← Environment Variables میں یہ رکھیں:
+   - `DATABASE_URL` = Neon کا pooled کنکشن اسٹرنگ
+   - `SECRET_KEY` = لمبا random متن
+   - `INITIAL_ADMIN_PASSWORD` = سپر ایڈمن کا پہلا پاس ورڈ (اختیاری)
+   - اختیاری: `GEMINI_API_KEY` یا `GROQ_API_KEY`
+3. Deploy دبائیں۔ Vercel پر `COOKIE_SECURE`، `NO_SCHEDULER` اور `/tmp` والا فولڈر ایپ خود سیٹ کرتی ہے۔
+4. نوٹ: سرورلیس میں خودکار بیک اپ/ریمائنڈر شیڈولر نہیں چلتا (Neon کا اپنا بیک اپ/Restore استعمال کریں)، اور تصاویر ڈیٹا بیس میں محفوظ ہوتی ہیں۔

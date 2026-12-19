@@ -1,0 +1,7 @@
+mobile_app
+instance
+__pycache__
+*.pyc
+seed_demo.py
+Dockerfile
+Procfile
