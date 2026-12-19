@@ -72,6 +72,8 @@ def _db_url():
         return "sqlite:///madrasa.db"  # instance/madrasa.db
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    if url.startswith("postgresql://"):   # requirements میں psycopg2 ہے
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 

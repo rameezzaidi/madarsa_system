@@ -1274,8 +1274,11 @@ def backup_download():
 @role_required("superadmin")
 def backup_restore():
     path = sqlite_path()
+    if not path:
+        flash("ریسٹور صرف SQLite کے لیے ہے۔ PostgreSQL (Neon) میں ریسٹور Neon کنسول کے Restore / Branch سے کریں", "err")
+        return redirect(url_for("backup"))
     f = request.files.get("file")
-    if not path or not f or not f.filename:
+    if not f or not f.filename:
         flash("فائل منتخب کریں", "err")
         return redirect(url_for("backup"))
     if request.form.get("confirm") != "RESTORE":

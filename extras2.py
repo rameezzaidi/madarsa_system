@@ -312,7 +312,7 @@ def backup_now():
     elif shutil.which("pg_dump"):
         dst = os.path.join(BACKUP_DIR, f"madrasa-{stamp}.sql")
         try:
-            subprocess.run(["pg_dump", "--no-owner", "-f", dst, db.engine.url.render_as_string(hide_password=False)],
+            subprocess.run(["pg_dump", "--no-owner", "-f", dst, db.engine.url.render_as_string(hide_password=False).replace("+psycopg2", "")],
                            check=True, timeout=300, capture_output=True)
         except Exception:  # noqa: BLE001
             if os.path.exists(dst):

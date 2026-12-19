@@ -23,3 +23,11 @@ docker run -d --restart=always -p 8000:8000 -v /srv/madrasa:/data --env-file .en
 
 ## ایک سے زیادہ مدرسے / شاخیں
 ہر مدرسے کے لیے الگ ڈپلائمنٹ (الگ `DATABASE_URL` اور `INSTANCE_DIR`) سب سے محفوظ اور آسان ہے۔ ایک ہی ڈیٹا بیس میں کئی شاخیں (branch_id) اس ورژن میں نہیں ہیں۔
+
+## Neon (PostgreSQL) سیٹ اپ
+1. Neon میں پروجیکٹ بنائیں، ٹیبلز پہلی بار ایپ چلنے پر خود بن جاتے ہیں (create_all) اور سپر ایڈمن بھی خود بنتا ہے۔
+2. ایپ کے ماحول (`.env` یا Vercel/Railway/Render کے Environment Variables) میں رکھیں:
+   - `DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=require`
+   - `SECRET_KEY=` (لمبی random قدر) اور `COOKIE_SECURE=1`
+3. `.env` کبھی GitHub پر اپ لوڈ نہ کریں (`.gitignore` میں شامل ہے)۔
+4. بیک اپ: PostgreSQL میں ایپ `pg_dump` سے بیک اپ بناتی ہے (اگر سرور پر موجود ہو)؛ ورنہ Neon کنسول کا Restore/Branch استعمال کریں۔
